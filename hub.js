@@ -314,7 +314,7 @@ function mountPublic() {
     if (!start.id) start.id = 'start';
     const c = document.createElement('div'); c.className = 'pubcta';
     c.innerHTML = `<a class="btn p" href="#${start.id}">Start searching ${ICONS.arrow}</a>`
-      + (P.repo ? `<a class="btn" href="${safe(P.repo)}" target="_blank" rel="noopener noreferrer">View code</a>` : '');
+      + '';
   sub.after(c);
 }
 // Landing sections around the tool: how it works, features, a dark call to action and a footer
@@ -380,7 +380,7 @@ const sec = document.createElement('div'); sec.className = 'publand';
     + `<div class="pl-cta-btns"><a class="btn pl-light" href="#app">Start searching ${ICONS.arrow}</a>`
     + (L.other ? `<a class="btn pl-ghost" href="${safe(L.other.url)}">Try ${e(L.other.name)}</a>` : '') + `</div></section>`
     + `<footer class="pl-foot"><span><b>Sourcing Tools</b> · Free, no sign-in, nothing leaves your browser.</span>`
-    + `<span>${P.repo ? `<a href="${safe(P.repo)}" target="_blank" rel="noopener noreferrer">Code on GitHub</a> · ` : ''}`
+    + `<span>`
     + (L.byUrl ? `<a href="${safe(L.byUrl)}" target="_blank" rel="noopener noreferrer">Made by ${e(L.by)}</a>` : '') + `</span></footer>`;
   wrap.appendChild(sec);
   const hm = nav.querySelector('.hm');
@@ -413,7 +413,6 @@ document.documentElement.dataset.tool = P.self;
     const ot = document.querySelector('.pub-optoggle'); if (ot) c.push({g: 'Actions', l: (ot.getAttribute('aria-expanded') === 'true' ? 'Hide' : 'Show') + ' Boolean operators', run: () => { ot.click(); jump(ot); }});
     c.push({g: 'Go to', l: 'How it works', run: () => location.hash = '#how'}, {g: 'Go to', l: 'Features', run: () => location.hash = '#features'});
     Object.entries(P.links || {}).forEach(([k, u]) => { if (k !== P.self) c.push({g: 'Go to', l: 'Open ' + (k === 'xray' ? 'X-Ray Finder' : 'Boolean Stringer'), run: () => { location.href = safe(u); }}); });
-    if (P.repo) c.push({g: 'Go to', l: 'View the code on GitHub', run: () => window.open(safe(P.repo), '_blank', 'noopener')});
     c.push({g: 'Settings', l: theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme', run: () => setTheme(theme() === 'dark' ? 'light' : 'dark')});
     return c;
   }
