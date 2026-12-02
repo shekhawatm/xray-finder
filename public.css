@@ -249,3 +249,11 @@ body .hero>.live,body .hero .heroText>.live{margin:18px auto 0}
   .pl-sec{padding-top:88px}
   .pl-cta{margin-top:100px!important;padding:48px 20px!important}
 }
+
+/* operators toggle: a quiet pill that opens the cheat sheet */
+.pub-optoggle{display:inline-flex;align-items:center;gap:6px;height:34px;margin:0 0 14px;padding:0 12px 0 14px;border-radius:999px;border:1px solid var(--line);
+  background:none;color:var(--muted);font:500 13px var(--body);cursor:pointer;transition:color .2s,border-color .2s}
+.pub-optoggle:hover{color:var(--ink);border-color:var(--faint)}
+.pub-optoggle svg{width:14px;height:14px;transition:transform .2s}
+.pub-optoggle.on svg{transform:rotate(180deg)}
+@media (prefers-reduced-motion:reduce){.pub-optoggle svg{transition:none}}

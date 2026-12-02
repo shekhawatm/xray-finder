@@ -355,6 +355,21 @@ if (heroEl && heroEl.nextElementSibling) {
   heroEl.after(stage);
   document.querySelectorAll('.pubcta .btn.p').forEach(a => a.setAttribute('href', '#app'));
 }
+// the operators cheat sheet starts tucked away behind a quiet toggle
+const opRow = document.getElementById('opRow'), opPanel = opRow && opRow.closest('.panel');
+if (opPanel) {
+  if (!opPanel.id) opPanel.id = 'opPanel';
+  const tg = document.createElement('button'); tg.type = 'button'; tg.className = 'pub-optoggle'; tg.setAttribute('aria-controls', opPanel.id);
+  const lab = document.createElement('span'); tg.append(lab); tg.insertAdjacentHTML('beforeend', ICONS.chev);
+  const set = open => {
+    opPanel.hidden = !open; tg.setAttribute('aria-expanded', String(open)); tg.classList.toggle('on', open);
+    lab.textContent = open ? 'Hide Boolean operators' : 'Show Boolean operators';
+    try { localStorage.setItem('pub-ops', open ? '1' : '0'); } catch (err) {}
+  };
+  let start0 = false; try { start0 = localStorage.getItem('pub-ops') === '1'; } catch (err) {}
+  opPanel.before(tg); set(start0);
+  tg.onclick = () => set(opPanel.hidden);
+}
 const sec = document.createElement('div'); sec.className = 'publand';
   sec.innerHTML =
     `<section class="pl-sec" id="how" aria-labelledby="howH"><p class="pl-eyebrow">How it works</p><h2 id="howH">${e(L.howTitle)}</h2>${L.howSub ? `<p class="pl-sub">${e(L.howSub)}</p>` : ''}`
@@ -395,6 +410,7 @@ document.documentElement.dataset.tool = P.self;
     document.querySelectorAll('#breadth button').forEach(b => c.push({g: 'How wide', l: 'Make it ' + txt(b).toLowerCase(), run: () => { b.click(); jump(b); }}));
     [['goG', 'Open the search in Google'], ['goN', null], ['copy', 'Copy the search string'], ['save', 'Save this search'], ['copyAll', 'Copy the whole pack'], ['mR', 'Write a raw string'], ['mB', 'Use the builder']]
       .forEach(([id, l]) => { const el = document.getElementById(id); if (shown(el)) c.push({g: 'Actions', l: l || txt(el), run: () => el.click()}); });
+    const ot = document.querySelector('.pub-optoggle'); if (ot) c.push({g: 'Actions', l: (ot.getAttribute('aria-expanded') === 'true' ? 'Hide' : 'Show') + ' Boolean operators', run: () => { ot.click(); jump(ot); }});
     c.push({g: 'Go to', l: 'How it works', run: () => location.hash = '#how'}, {g: 'Go to', l: 'Features', run: () => location.hash = '#features'});
     Object.entries(P.links || {}).forEach(([k, u]) => { if (k !== P.self) c.push({g: 'Go to', l: 'Open ' + (k === 'xray' ? 'X-Ray Finder' : 'Boolean Stringer'), run: () => { location.href = safe(u); }}); });
     if (P.repo) c.push({g: 'Go to', l: 'View the code on GitHub', run: () => window.open(safe(P.repo), '_blank', 'noopener')});
