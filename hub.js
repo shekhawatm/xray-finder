@@ -308,7 +308,48 @@ function mountPublic() {
     + `<div class="hm">${a('xray', 'X-Ray Finder', 'xray')}${a('stringer', 'Boolean Stringer', 'stringer')}</div>`
     + `<span class="hs local"><i></i><span>Free · runs in your browser</span></span><button class="ht" type="button" id="hubTheme"></button>`;
   document.body.insertBefore(nav, aura.nextSibling);
-  paintThemeBtn();
+  // Grok-style call to action under the headline: jump to the tool, or read the code
+  const sub = document.querySelector('.hero .sub'), start = document.querySelector('.tabs, .roles, .cols');
+  if (sub && start) {
+    if (!start.id) start.id = 'start';
+    const c = document.createElement('div'); c.className = 'pubcta';
+    c.innerHTML = `<a class="btn p" href="#${start.id}">Start searching ${ICONS.arrow}</a>`
+      + (P.repo ? `<a class="btn" href="${safe(P.repo)}" target="_blank" rel="noopener noreferrer">View code</a>` : '');
+  sub.after(c);
+}
+// Landing sections around the tool: how it works, features, a dark call to action and a footer
+const L = window.HUB_LANDING;
+const wrap = document.querySelector('.wrap');
+if (L && wrap) {
+  const e = s => String(s ?? '').replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[ch]);
+  const PI = {
+    globe: svg('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.9 5.2 3.9 8.5s-1.3 6.1-3.9 8.5c-2.6-2.4-3.9-5.2-3.9-8.5s1.3-6.1 3.9-8.5z"/>'),
+    layers: svg('<path d="m12 4 8.5 4.5L12 13 3.5 8.5z"/><path d="m3.5 12.5 8.5 4.5 8.5-4.5M3.5 16.5 12 21l8.5-4.5"/>'),
+    spark: svg('<path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4M6 6l2.6 2.6M15.4 15.4 18 18M6 18l2.6-2.6M15.4 8.6 18 6"/>'),
+    doc: svg('<path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10A.5.5 0 0 1 7 20z"/><path d="M14 3.5v4h4M10 12h5M10 15.5h5"/>'),
+    gauge: svg('<path d="M4.5 17a8 8 0 1 1 15 0"/><path d="m12 13 4-4"/>'),
+    bookmark: svg('<path d="M7 4h10a.5.5 0 0 1 .5.5V20l-5.5-3.5L6.5 20V4.5A.5.5 0 0 1 7 4z"/>'),
+    copy: svg('<rect x="8" y="8" width="11.5" height="11.5" rx="2"/><path d="M15.5 8V5.5a1 1 0 0 0-1-1h-9a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1H8"/>'),
+    slider: svg('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'),
+    lock: svg('<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>')
+  };
+  const sec = document.createElement('div'); sec.className = 'publand';
+  sec.innerHTML =
+    `<section class="pl-sec" id="how" aria-labelledby="howH"><p class="pl-eyebrow">How it works</p><h2 id="howH">${e(L.howTitle)}</h2>`
+    + `<ol class="pl-steps">${L.steps.map(([t, d], i) => `<li class="pl-step"><span class="pl-n">${i + 1}</span><h3>${e(t)}</h3><p>${e(d)}</p></li>`).join('')}</ol></section>`
+    + `<section class="pl-sec" id="features" aria-labelledby="featH"><p class="pl-eyebrow">Features</p><h2 id="featH">${e(L.featTitle)}</h2>`
+    + `<ul class="pl-feats">${L.features.map(([ic, t, d]) => `<li class="pl-feat"><span class="pl-ic">${PI[ic] || PI.spark}</span><h3>${e(t)}</h3><p>${e(d)}</p></li>`).join('')}</ul></section>`
+    + `<section class="pl-cta" aria-labelledby="ctaH"><div><h2 id="ctaH">${e(L.ctaTitle)}</h2><p>${e(L.ctaText)}</p></div>`
+    + `<div class="pl-cta-btns"><a class="btn pl-light" href="#${start ? start.id : 'top'}">Start searching ${ICONS.arrow}</a>`
+    + (L.other ? `<a class="btn pl-ghost" href="${safe(L.other.url)}">Try ${e(L.other.name)}</a>` : '') + `</div></section>`
+    + `<footer class="pl-foot"><span><b>Sourcing Tools</b> · Free, no sign-in, nothing leaves your browser.</span>`
+    + `<span>${P.repo ? `<a href="${safe(P.repo)}" target="_blank" rel="noopener noreferrer">Code on GitHub</a> · ` : ''}`
+    + (L.byUrl ? `<a href="${safe(L.byUrl)}" target="_blank" rel="noopener noreferrer">Made by ${e(L.by)}</a>` : '') + `</span></footer>`;
+  wrap.appendChild(sec);
+  const hm = nav.querySelector('.hm');
+  if (hm) hm.insertAdjacentHTML('beforeend', `<a class="hl pl-anchor" href="#how"><span>How it works</span></a><a class="hl pl-anchor" href="#features"><span>Features</span></a>`);
+}
+paintThemeBtn();
   document.getElementById('hubTheme').onclick = () => setTheme(theme() === 'dark' ? 'light' : 'dark');
 }
 function mountNav() {

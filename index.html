@@ -3,6 +3,7 @@
 <script>(function(){var t='light';try{t=localStorage.getItem('sh-theme')||'light'}catch(e){}if(t!=='dark')t='light';document.documentElement.dataset.theme=t})()</script>
 <style>@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}html.theming,html.theming *{transition:background-color .3s ease,border-color .3s ease,color .3s ease!important}</style>
 <link rel="stylesheet" href="skin.css">
+<link rel="stylesheet" href="public.css">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>X-Ray Finder</title>
 <meta name="description" content="Build a Google X-ray search for LinkedIn, GitHub, Dribbble and 13 more networks. Free, runs in your browser.">
@@ -147,7 +148,7 @@ details[open] summary{margin-bottom:10px}
 </style>
 
 <div class="wrap">
-  <div class="top"><span class="eyebrow">Sourcing · X-ray search</span></div>
+  <div class="top"><span class="eyebrow">X-Ray Finder<i class="sep"></i><span class="tag">Free sourcing tool</span></span></div>
   <div class="hero">
     <div class="heroText">
       <h1><span class="grad">X-Ray Finder</span></h1>
@@ -259,7 +260,8 @@ details[open] summary{margin-bottom:10px}
   <p class="foot">Results are public pages that search engines have indexed. Google reads only the first 32 words of a query, so long strings can lose their last exclusions. Skim page one, then tighten.</p>
 </div>
 
-<script>window.HUB_PUBLIC={self:'xray',links:{xray:'https://xray-finder.vercel.app/',stringer:'https://boolean-search-stringer.vercel.app/'}};</script>
+<script>window.HUB_PUBLIC={self:'xray',repo:'https://github.com/shekhawatm/xray-finder',links:{xray:'https://xray-finder.vercel.app/',stringer:'https://boolean-search-stringer.vercel.app/'}};</script>
+<script>window.HUB_LANDING={"howTitle":"From a job title to the right people in three steps.","steps":[["Pick a network","Choose from 16, including LinkedIn, GitHub, Dribbble, Behance, Stack Overflow and Wellfound."],["Describe who you want","Add titles, skills, exclusions and a location, or paste a job description and it pulls out the title."],["Open the search","Open it in Google or in the network's own search, copy the string, or save it for later."]],"featTitle":"Everything a sourcer needs, nothing they don't.","features":[["globe","16 networks","Each network gets the right site: and inurl: filters, so results are profiles, not noise."],["layers","Builder or raw string","Fill in boxes and the string builds itself, or write your own Boolean by hand."],["spark","Operators, explained","Tap AND, OR, NOT, quotes, site: and the rest to insert them and see what each one does."],["doc","Paste a job description","Drop in a JD and it finds the title for you."],["gauge","Google word counter","Shows how many of Google's 32 words your string uses, before Google cuts it off."],["bookmark","Saved searches","Keep the strings you reuse. They stay in this browser only."]],"ctaTitle":"Find your next hire in minutes.","ctaText":"Free to use. No sign-in, no tracking, and nothing is scraped.","other":{"name":"Boolean Stringer","url":"https://boolean-search-stringer.vercel.app/"},"by":"Manish Shekhawat","byUrl":"https://manish-portfolio-sepia.vercel.app/"};</script>
 <script src="hub.js"></script>
 <script>
 (() => {

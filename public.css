@@ -1,0 +1,94 @@
+/* Public tool pages: a sleeker layer on top of skin.css.
+   Grok Bot: a big left-aligned headline, a "NAME | tagline" label, black and white pill buttons, app windows.
+   Superhuman: a soft sky gradient behind the hero, frosted glass surfaces, light body copy. */
+
+body .wrap{max-width:1160px;padding-top:8px}
+
+/* hero band with a soft sky behind it */
+body .top{margin:28px 0 0}
+body .top .eyebrow{display:inline-flex;align-items:center;gap:10px;font:600 12px/1 var(--body)!important;letter-spacing:.1em!important;opacity:1;color:var(--ink)!important}
+body .top .eyebrow .sep{width:1px;height:12px;background:var(--line)}
+body .top .eyebrow .tag{font-weight:450;letter-spacing:0!important;text-transform:none;color:var(--muted)}
+body .hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:24px;margin:18px 0 34px;padding:0}
+body .hero::before{content:"";position:absolute;z-index:-1;inset:-170px -50vw -60px;pointer-events:none;
+  background:radial-gradient(60% 70% at 18% 20%,var(--glow),transparent 70%),radial-gradient(50% 60% at 82% 10%,var(--glow2),transparent 70%),radial-gradient(40% 50% at 55% 90%,var(--glow3),transparent 72%);
+  -webkit-mask-image:linear-gradient(180deg,#000 55%,transparent);mask-image:linear-gradient(180deg,#000 55%,transparent)}
+body .hero h1{font:560 clamp(46px,7.4vw,92px)/.98 var(--display)!important;letter-spacing:-.05em!important;margin:0;max-width:12ch;color:var(--ink)}
+body .hero h1 .grad,body .hero h1 .b{background:none;-webkit-background-clip:initial;background-clip:initial;color:inherit}
+body .hero .sub{font-size:clamp(16px,1.6vw,19px);line-height:1.5;color:var(--muted);max-width:46ch;margin-top:20px;font-weight:400}
+.pubcta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.pubcta .btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;font:500 15px var(--body);text-decoration:none;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.pubcta .btn.p{border-color:transparent}
+.pubcta .btn svg{width:16px;height:16px}
+
+/* Fred's speech bubble turns to frosted glass */
+body .bubble{background:var(--glass)!important;border-color:var(--glass-line)!important;backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);box-shadow:0 18px 40px -24px rgba(11,11,12,.35)!important;border-radius:16px!important}
+body .bubble::after{background:var(--glass)!important;border-color:var(--glass-line)!important}
+
+/* surfaces: rounder, frosted, hairline */
+body .panel{border-radius:22px!important;border-color:color-mix(in srgb,var(--line) 80%,transparent)!important;background:color-mix(in srgb,var(--panel) 86%,transparent)!important;backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 24px 48px -36px rgba(11,11,12,.35)!important}
+body .card{border-radius:20px!important}
+
+/* network picker: a segmented control with a black active pill (Grok) */
+body .tabs{border-radius:999px!important;padding:5px!important;gap:2px;background:color-mix(in srgb,var(--panel) 80%,transparent)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px -24px rgba(11,11,12,.4)}
+body .tab{border-radius:999px!important;padding:9px 16px!important;font-family:var(--body)!important}
+body .tab:hover{background:var(--code)!important}
+body .tab.on{background:var(--sh-solid)!important;color:var(--sh-solid-ink)!important;box-shadow:0 6px 16px -8px rgba(11,11,12,.6)!important}
+
+/* the search string sits in a little app window with traffic lights */
+body .out{position:relative;border-radius:16px!important;padding-top:42px!important;
+  background:radial-gradient(circle at 18px 15px,#ff5f57 0 4.5px,transparent 5px),radial-gradient(circle at 34px 15px,#febc2e 0 4.5px,transparent 5px),radial-gradient(circle at 50px 15px,#28c840 0 4.5px,transparent 5px),linear-gradient(var(--panel-2) 0 30px,var(--line) 30px 31px,var(--code) 31px)!important}
+
+/* quick-start and role chips become soft pills */
+body .chip,body .roles button,body .presets button{border-radius:999px!important}
+
+@media (max-width:720px){
+  body .hero{grid-template-columns:minmax(0,1fr)}
+  body .hero h1{max-width:none}
+}
+@media (prefers-reduced-motion:reduce){body .tab.on{box-shadow:none!important}}
+
+/* ---------- landing sections below the tool ---------- */
+html{scroll-behavior:smooth;scroll-padding-top:76px;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.publand{margin-top:120px}
+.pl-sec{padding:96px 0 0}
+.pl-sec:first-child{padding-top:24px;border-top:1px solid var(--line)}
+.pl-eyebrow{font:600 12px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:56px 0 14px}
+.pl-sec:first-child .pl-eyebrow{margin-top:56px}
+.publand h2{font:560 clamp(32px,4.6vw,56px)/1.02 var(--display);letter-spacing:-.045em;margin:0;max-width:18ch;color:var(--ink);text-wrap:balance}
+.publand h3{font:560 18px/1.25 var(--display);letter-spacing:-.02em;margin:0;color:var(--ink)}
+.publand p{color:var(--muted);font-size:15.5px;line-height:1.55;margin:8px 0 0}
+
+.pl-steps{list-style:none;padding:0;margin:40px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;counter-reset:s}
+.pl-step{position:relative;padding:28px 24px 26px;border-radius:22px;background:color-mix(in srgb,var(--panel) 86%,transparent);border:1px solid color-mix(in srgb,var(--line) 80%,transparent);box-shadow:0 24px 48px -40px rgba(11,11,12,.4)}
+.pl-n{display:grid;place-items:center;width:34px;height:34px;border-radius:999px;background:var(--sh-solid);color:var(--sh-solid-ink);font:600 14px var(--body);margin-bottom:22px}
+
+.pl-feats{list-style:none;padding:0;margin:40px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.pl-feat{background:var(--panel);padding:28px 24px 30px;transition:background .25s ease}
+.pl-feat:hover{background:color-mix(in srgb,var(--brand-soft) 45%,var(--panel))}
+.pl-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--brand-soft);color:var(--brand-text);margin-bottom:20px}
+.pl-ic svg{width:20px;height:20px}
+
+/* the dark call-to-action band (Grok) with a soft glow (Superhuman) */
+.pl-cta{position:relative;overflow:hidden;margin-top:110px;padding:56px 48px;border-radius:28px;background:#0b0b0c;color:#f4f4f1;display:flex;align-items:flex-end;justify-content:space-between;gap:28px;flex-wrap:wrap;isolation:isolate}
+.pl-cta::before{content:"";position:absolute;inset:-40% -10% auto auto;width:70%;height:180%;z-index:-1;background:radial-gradient(closest-side,rgba(154,136,255,.45),transparent),radial-gradient(closest-side at 30% 70%,rgba(120,190,255,.25),transparent);filter:blur(10px)}
+.pl-cta h2{color:#fff!important;max-width:16ch}
+.pl-cta p{color:rgba(244,244,241,.72)!important}
+.pl-cta-btns{display:flex;gap:10px;flex-wrap:wrap}
+.pl-cta .btn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 22px;border-radius:999px;font:500 15px var(--body);text-decoration:none}
+.pl-cta .btn svg{width:16px;height:16px}
+.pl-cta .pl-light{background:#fff;color:#0b0b0c;border:0}
+.pl-cta .pl-ghost{background:rgba(255,255,255,.06);color:#fff;border:1px solid rgba(255,255,255,.18)}
+.pl-cta .pl-ghost:hover{background:rgba(255,255,255,.12)}
+
+.pl-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:56px;padding:22px 0 8px;border-top:1px solid var(--line);font:400 13.5px var(--body);color:var(--muted)}
+.pl-foot b{color:var(--ink);font-weight:600}
+.pl-foot a{color:var(--muted);text-decoration:none}
+.pl-foot a:hover{color:var(--ink)}
+
+@media (max-width:860px){
+  .pl-steps,.pl-feats{grid-template-columns:minmax(0,1fr)}
+  .pl-cta{padding:36px 24px}
+  .hubnav .pl-anchor{display:none}
+}
