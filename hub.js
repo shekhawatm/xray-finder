@@ -333,14 +333,36 @@ if (L && wrap) {
     slider: svg('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'),
     lock: svg('<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>')
   };
-  const sec = document.createElement('div'); sec.className = 'publand';
+// calmer hero words, from the landing config
+if (L.hero) {
+  const h1 = document.querySelector('.hero h1'), sb = document.querySelector('.hero .sub'), ey = document.querySelector('.top .eyebrow');
+  if (h1) h1.textContent = L.hero.title;
+  if (sb) sb.textContent = L.hero.sub;
+  if (ey && L.hero.eyebrow) ey.innerHTML = `<i class="pub-dot"></i>${e(L.hero.eyebrow)}`;
+}
+// the tool becomes one app window (Raycast's product shot), with Fred in the title bar
+const heroEl = document.querySelector('.hero');
+if (heroEl && heroEl.nextElementSibling) {
+  const app = document.createElement('section'); app.className = 'pubapp'; app.id = 'app'; app.setAttribute('aria-label', L.appName || 'The tool');
+  const bar = document.createElement('div'); bar.className = 'pubapp-bar';
+  bar.innerHTML = `<span class="pubapp-lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="pubapp-name">${e(L.appName || '')}</span>`;
+  const body = document.createElement('div'); body.className = 'pubapp-body';
+  const move = []; for (let n = heroEl.nextElementSibling; n; n = n.nextElementSibling) move.push(n);
+  move.forEach(x => body.appendChild(x));
+  const helper = heroEl.querySelector('.helper'); if (helper) bar.appendChild(helper);
+  app.append(bar, body);
+  const stage = document.createElement('div'); stage.className = 'pubstage'; stage.append(app);
+  heroEl.after(stage);
+  document.querySelectorAll('.pubcta .btn.p').forEach(a => a.setAttribute('href', '#app'));
+}
+const sec = document.createElement('div'); sec.className = 'publand';
   sec.innerHTML =
-    `<section class="pl-sec" id="how" aria-labelledby="howH"><p class="pl-eyebrow">How it works</p><h2 id="howH">${e(L.howTitle)}</h2>`
+    `<section class="pl-sec" id="how" aria-labelledby="howH"><p class="pl-eyebrow">How it works</p><h2 id="howH">${e(L.howTitle)}</h2>${L.howSub ? `<p class="pl-sub">${e(L.howSub)}</p>` : ''}`
     + `<ol class="pl-steps">${L.steps.map(([t, d], i) => `<li class="pl-step"><span class="pl-n">${i + 1}</span><h3>${e(t)}</h3><p>${e(d)}</p></li>`).join('')}</ol></section>`
-    + `<section class="pl-sec" id="features" aria-labelledby="featH"><p class="pl-eyebrow">Features</p><h2 id="featH">${e(L.featTitle)}</h2>`
+    + `<section class="pl-sec" id="features" aria-labelledby="featH"><p class="pl-eyebrow">Features</p><h2 id="featH">${e(L.featTitle)}</h2>${L.featSub ? `<p class="pl-sub">${e(L.featSub)}</p>` : ''}`
     + `<ul class="pl-feats">${L.features.map(([ic, t, d]) => `<li class="pl-feat"><span class="pl-ic">${PI[ic] || PI.spark}</span><h3>${e(t)}</h3><p>${e(d)}</p></li>`).join('')}</ul></section>`
     + `<section class="pl-cta" aria-labelledby="ctaH"><div><h2 id="ctaH">${e(L.ctaTitle)}</h2><p>${e(L.ctaText)}</p></div>`
-    + `<div class="pl-cta-btns"><a class="btn pl-light" href="#${start ? start.id : 'top'}">Start searching ${ICONS.arrow}</a>`
+    + `<div class="pl-cta-btns"><a class="btn pl-light" href="#app">Start searching ${ICONS.arrow}</a>`
     + (L.other ? `<a class="btn pl-ghost" href="${safe(L.other.url)}">Try ${e(L.other.name)}</a>` : '') + `</div></section>`
     + `<footer class="pl-foot"><span><b>Sourcing Tools</b> · Free, no sign-in, nothing leaves your browser.</span>`
     + `<span>${P.repo ? `<a href="${safe(P.repo)}" target="_blank" rel="noopener noreferrer">Code on GitHub</a> · ` : ''}`
