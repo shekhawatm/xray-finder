@@ -15,7 +15,8 @@ Sister tool: [Boolean Search Stringer](https://boolean-search-stringer.vercel.ap
 - **Paste a job description:** it pulls out the title for you.
 - **Word counter:** shows how many of Google's 32 words your string uses.
 - **Saved searches:** keep the ones you reuse. They are stored in this browser only.
-- **Light and dark themes,** plus Fred, a small helper who gives tips as you go.
+- **⌘K command palette:** press ⌘K (Ctrl+K on Windows) or `/` to jump to any network, quick-start role or action, such as Open in Google, Copy or Save, without touching the mouse. Use ↑ ↓ to move, ↵ to run and esc to close.
+- **Dark and light themes:** dark by default, light one click away. Fred, a small helper, gives tips as you go.
 
 ## How it works
 
