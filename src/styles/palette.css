@@ -1,0 +1,6 @@
+/* cmdk renders its own attributes; map them onto the existing palette look */
+.pk-box [cmdk-group-heading]{padding:10px 10px 4px;font:600 11px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.pk-it[data-selected="true"]{background:color-mix(in srgb,var(--brand) 16%,transparent)}
+.pk-it .pk-enter{visibility:hidden}
+.pk-it[data-selected="true"] .pk-enter{visibility:visible}
+.pk-in input:focus-visible{outline:0}
