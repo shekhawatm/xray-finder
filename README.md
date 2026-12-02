@@ -14,4 +14,8 @@ One precise Google X-ray search for LinkedIn, GitHub, Dribbble and 13 more netwo
 - Save the searches you reuse
 - Press ⌘K to jump anywhere
 
+## Built with
+
+React and TypeScript, bundled with Vite. The ⌘K menu uses cmdk, and saved searches use zustand.
+
 Also try: [Boolean Stringer](https://boolean-search-stringer.vercel.app). Made by [Manish Shekhawat](https://manish-portfolio-sepia.vercel.app).
