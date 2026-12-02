@@ -14,4 +14,4 @@ One precise Google X-ray search for LinkedIn, GitHub, Dribbble and 13 more netwo
 - Save the searches you reuse
 - Press ⌘K to jump anywhere
 
-Sister tool: [Boolean Stringer](https://boolean-search-stringer.vercel.app). Made by [Manish Shekhawat](https://manish-portfolio-sepia.vercel.app).
+Also try: [Boolean Stringer](https://boolean-search-stringer.vercel.app). Made by [Manish Shekhawat](https://manish-portfolio-sepia.vercel.app).
