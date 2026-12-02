@@ -355,7 +355,7 @@ if (heroEl && heroEl.nextElementSibling) {
   heroEl.after(stage);
   document.querySelectorAll('.pubcta .btn.p').forEach(a => a.setAttribute('href', '#app'));
 }
-// the operators cheat sheet starts tucked away behind a quiet toggle
+// the operators cheat sheet starts tucked behind a quiet toggle
 const opRow = document.getElementById('opRow'), opPanel = opRow && opRow.closest('.panel');
 if (opPanel) {
   if (!opPanel.id) opPanel.id = 'opPanel';
