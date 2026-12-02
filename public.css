@@ -90,5 +90,77 @@ html{scroll-behavior:smooth;scroll-padding-top:76px;overflow-x:clip}
 @media (max-width:860px){
   .pl-steps,.pl-feats{grid-template-columns:minmax(0,1fr)}
   .pl-cta{padding:36px 24px}
-  .hubnav .pl-anchor{display:none}
 }
+
+/* ---------- Raycast-inspired polish ---------- */
+/* streak colours per tool: violet for X-Ray Finder, coral for Boolean Stringer */
+:root{--st1:rgba(140,118,255,.55);--st2:rgba(90,150,255,.35)}
+:root[data-tool="stringer"]{--st1:rgba(255,99,99,.55);--st2:rgba(255,160,110,.32)}
+:root[data-theme="light"]{--st1:rgba(140,118,255,.28);--st2:rgba(90,150,255,.2)}
+:root[data-theme="light"][data-tool="stringer"]{--st1:rgba(255,99,99,.24);--st2:rgba(255,160,110,.2)}
+
+/* floating glass nav bar */
+body .hubnav{position:sticky!important;top:10px!important;max-width:1160px;margin:10px auto 0!important;padding:8px 10px!important;border-radius:16px!important;
+  border:1px solid color-mix(in srgb,var(--line) 85%,transparent)!important;box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 16px 40px -24px rgba(0,0,0,.6)!important}
+:root[data-theme="dark"] body .hubnav{background:linear-gradient(137deg,rgba(17,18,20,.78),rgba(12,13,15,.9))!important}
+
+/* hero: diagonal light streaks behind the headline */
+body .hero::after{content:"";position:absolute;z-index:-1;top:-150px;right:-14vw;width:min(980px,90vw);height:640px;pointer-events:none;
+  background:repeating-linear-gradient(118deg,transparent 0 46px,var(--st1) 46px 86px,transparent 86px 150px),linear-gradient(118deg,transparent 30%,var(--st2) 60%,transparent 85%);
+  filter:blur(22px) saturate(1.2);opacity:.9;
+  -webkit-mask-image:radial-gradient(60% 55% at 60% 40%,#000 25%,transparent 75%);mask-image:radial-gradient(60% 55% at 60% 40%,#000 25%,transparent 75%)}
+:root[data-theme="dark"] body .hero h1{background:linear-gradient(180deg,#fff 40%,rgba(255,255,255,.62));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* keycaps */
+kbd{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:6px;font:500 11px/1 var(--body);color:var(--muted);
+  background:linear-gradient(180deg,var(--panel),var(--panel-2));border:1px solid var(--line);box-shadow:0 1px 0 var(--line)}
+.pk-open{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 6px 0 10px;margin-left:auto;margin-right:6px;border-radius:10px;border:1px solid var(--line);
+  background:color-mix(in srgb,var(--panel) 70%,transparent);color:var(--muted);font:500 13px var(--body);cursor:pointer}
+.pk-open:hover{color:var(--ink);border-color:var(--faint)}
+.pk-open svg{width:15px;height:15px}
+.pk-open span{margin-right:4px}
+body .hubnav .hs{margin-left:0!important}
+.pk-hint{display:inline-flex;align-items:center;gap:4px;margin-left:6px;font:400 13px var(--body);color:var(--muted)}
+
+/* the command palette */
+.pk{position:fixed;inset:0;z-index:100;display:grid;place-items:start center;padding:12vh 16px 16px;background:rgba(5,6,8,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:pkIn .16s ease}
+.pk[hidden]{display:none}
+html.pk-lock{overflow:hidden}
+.pk-box{width:min(640px,100%);border-radius:18px;overflow:hidden;background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);
+  box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 40px 100px -30px rgba(0,0,0,.75);backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4);animation:pkBox .2s cubic-bezier(.2,.9,.3,1.2)}
+.pk-in{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);color:var(--muted)}
+.pk-in svg{width:18px;height:18px;flex:none}
+.pk-in input{flex:1;min-width:0;border:0!important;outline:0;background:none!important;box-shadow:none!important;font:400 16px var(--body);color:var(--ink);padding:4px 0!important}
+.pk-list{max-height:min(52vh,420px);overflow:auto;padding:6px}
+.pk-g{padding:10px 10px 4px;font:600 11px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.pk-it{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:10px 12px;border:0;border-radius:10px;background:none;color:var(--ink);font:450 14.5px var(--body);text-align:left;cursor:pointer}
+.pk-it.on{background:color-mix(in srgb,var(--brand) 16%,transparent)}
+.pk-empty{padding:18px 12px;margin:0;color:var(--muted);font:400 14px var(--body)}
+.pk-foot{display:flex;gap:16px;padding:10px 16px;border-top:1px solid var(--line);font:400 12px var(--body);color:var(--muted)}
+.pk-foot span{display:inline-flex;align-items:center;gap:4px}
+@keyframes pkIn{from{opacity:0}}
+@keyframes pkBox{from{opacity:0;transform:translateY(-6px) scale(.98)}}
+
+/* glossy gradient icon tiles, one hue per feature (Raycast extension icons) */
+.pl-ic{color:#fff!important;border-radius:12px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.15),0 8px 18px -10px rgba(0,0,0,.5)}
+.pl-feat:nth-child(1) .pl-ic{background:linear-gradient(180deg,#8b7bff,#5b46e5)!important}
+.pl-feat:nth-child(2) .pl-ic{background:linear-gradient(180deg,#5fb6ff,#2f7de1)!important}
+.pl-feat:nth-child(3) .pl-ic{background:linear-gradient(180deg,#ff8a7a,#e5484d)!important}
+.pl-feat:nth-child(4) .pl-ic{background:linear-gradient(180deg,#5fd3a8,#1f9d70)!important}
+.pl-feat:nth-child(5) .pl-ic{background:linear-gradient(180deg,#ffc860,#e59a1d)!important}
+.pl-feat:nth-child(6) .pl-ic{background:linear-gradient(180deg,#c48bff,#8e4ee5)!important}
+.pl-n{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 14px -8px rgba(0,0,0,.6)}
+
+/* dark mode surfaces get Raycast's faint top highlight */
+:root[data-theme="dark"] body .panel,:root[data-theme="dark"] .pl-step{box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 24px 48px -36px rgba(0,0,0,.8)!important}
+:root[data-theme="dark"] .pl-feats{background:rgba(255,255,255,.06)}
+:root[data-theme="dark"] .pl-cta{background:#101014;border:1px solid rgba(255,255,255,.08)}
+
+@media (max-width:860px){
+  .pk-open span,.pk-open kbd{display:none}
+  .pk-open{padding:0 9px;margin-right:4px}
+  .pk-hint{display:none}
+  body .hubnav{top:6px!important;margin-top:6px!important}
+}
+@media (prefers-reduced-motion:reduce){.pk,.pk-box{animation:none}}
+@media (max-width:1180px){body .hubnav .pl-anchor{display:none!important}}

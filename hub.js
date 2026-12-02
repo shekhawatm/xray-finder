@@ -349,6 +349,74 @@ if (L && wrap) {
   const hm = nav.querySelector('.hm');
   if (hm) hm.insertAdjacentHTML('beforeend', `<a class="hl pl-anchor" href="#how"><span>How it works</span></a><a class="hl pl-anchor" href="#features"><span>Features</span></a>`);
 }
+// Raycast-style command palette: ⌘K (or /) to jump to any network, role or action without the mouse
+document.documentElement.dataset.tool = P.self;
+{
+  const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  const mod = isMac ? '⌘' : 'Ctrl';
+  const kb = document.createElement('button'); kb.type = 'button'; kb.className = 'pk-open'; kb.setAttribute('aria-label', 'Search commands');
+  kb.innerHTML = `${ICONS.xray}<span>Search</span><kbd>${mod}</kbd><kbd>K</kbd>`;
+  const st = nav.querySelector('.hs'); nav.insertBefore(kb, st || null);
+  const hint = document.querySelector('.pubcta');
+  if (hint) hint.insertAdjacentHTML('beforeend', `<span class="pk-hint">or press <kbd>${mod}</kbd><kbd>K</kbd></span>`);
+  const ov = document.createElement('div'); ov.className = 'pk'; ov.hidden = true;
+  ov.innerHTML = `<div class="pk-box" role="dialog" aria-modal="true" aria-label="Command palette"><div class="pk-in">${ICONS.xray}<input type="text" placeholder="Search networks, roles and actions…" aria-label="Search commands" autocomplete="off" spellcheck="false"><kbd>esc</kbd></div><div class="pk-list" role="listbox"></div><div class="pk-foot"><span><kbd>↑</kbd><kbd>↓</kbd> to move</span><span><kbd>↵</kbd> to run</span><span><kbd>esc</kbd> to close</span></div></div>`;
+  document.body.appendChild(ov);
+  const inp = ov.querySelector('input'), list = ov.querySelector('.pk-list');
+  const txt = el => (el.textContent || '').replace(/\s+/g, ' ').trim();
+  const shown = el => el && !el.hidden && el.offsetParent !== null;
+  const jump = el => { el.scrollIntoView({block: 'center', behavior: 'smooth'}); };
+  function commands() {
+    const c = [];
+    document.querySelectorAll('.tabs [role=tab]').forEach(t => c.push({g: 'Networks', l: 'Search ' + txt(t), run: () => { t.click(); jump(t); }}));
+    document.querySelectorAll('#roles [data-role]').forEach(r => c.push({g: 'Roles', l: txt(r), run: () => { r.click(); jump(r); }}));
+    document.querySelectorAll('#breadth button').forEach(b => c.push({g: 'How wide', l: 'Make it ' + txt(b).toLowerCase(), run: () => { b.click(); jump(b); }}));
+    [['goG', 'Open the search in Google'], ['goN', null], ['copy', 'Copy the search string'], ['save', 'Save this search'], ['copyAll', 'Copy the whole pack'], ['mR', 'Write a raw string'], ['mB', 'Use the builder']]
+      .forEach(([id, l]) => { const el = document.getElementById(id); if (shown(el)) c.push({g: 'Actions', l: l || txt(el), run: () => el.click()}); });
+    c.push({g: 'Go to', l: 'How it works', run: () => location.hash = '#how'}, {g: 'Go to', l: 'Features', run: () => location.hash = '#features'});
+    Object.entries(P.links || {}).forEach(([k, u]) => { if (k !== P.self) c.push({g: 'Go to', l: 'Open ' + (k === 'xray' ? 'X-Ray Finder' : 'Boolean Stringer'), run: () => { location.href = safe(u); }}); });
+    if (P.repo) c.push({g: 'Go to', l: 'View the code on GitHub', run: () => window.open(safe(P.repo), '_blank', 'noopener')});
+    c.push({g: 'Settings', l: theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme', run: () => setTheme(theme() === 'dark' ? 'light' : 'dark')});
+    return c;
+  }
+  let items = [], sel = 0, last = null;
+  function draw() {
+    const q = inp.value.trim().toLowerCase();
+    items = commands().filter(x => !q || (x.g + ' ' + x.l).toLowerCase().includes(q));
+    sel = Math.min(sel, Math.max(0, items.length - 1));
+    list.replaceChildren();
+    if (!items.length) { const p = document.createElement('p'); p.className = 'pk-empty'; p.textContent = 'No matches. Try a network or a role.'; list.append(p); return; }
+    let g = '';
+    items.forEach((x, i) => {
+      if (x.g !== g) { g = x.g; const h = document.createElement('div'); h.className = 'pk-g'; h.textContent = g; list.append(h); }
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'pk-it' + (i === sel ? ' on' : ''); b.setAttribute('role', 'option'); b.setAttribute('aria-selected', String(i === sel));
+      const s = document.createElement('span'); s.textContent = x.l; b.append(s);
+      if (i === sel) { const k = document.createElement('kbd'); k.textContent = '↵'; b.append(k); }
+      b.onmouseenter = () => { if (sel !== i) { sel = i; draw(); } };
+      b.onclick = () => runIt(i);
+      list.append(b);
+    });
+    const on = list.querySelector('.pk-it.on'); if (on) on.scrollIntoView({block: 'nearest'});
+  }
+  function open() { last = document.activeElement; ov.hidden = false; document.documentElement.classList.add('pk-lock'); inp.value = ''; sel = 0; draw(); setTimeout(() => inp.focus(), 0); }
+  function close() { ov.hidden = true; document.documentElement.classList.remove('pk-lock'); if (last && last.focus) last.focus(); }
+  function runIt(i) { const x = items[i]; if (!x) return; close(); setTimeout(() => x.run(), 30); }
+  kb.onclick = open;
+  ov.addEventListener('mousedown', e => { if (e.target === ov) close(); });
+  inp.addEventListener('input', () => { sel = 0; draw(); });
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(items.length - 1, sel + 1); draw(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(0, sel - 1); draw(); }
+    else if (e.key === 'Enter') { e.preventDefault(); runIt(sel); }
+    else if (e.key === 'Escape') { e.preventDefault(); close(); }
+    else if (e.key === 'Tab') { e.preventDefault(); }
+  });
+  document.addEventListener('keydown', e => {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '') || (e.target && e.target.isContentEditable);
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); ov.hidden ? open() : close(); }
+    else if (e.key === '/' && !typing && ov.hidden) { e.preventDefault(); open(); }
+  });
+}
 paintThemeBtn();
   document.getElementById('hubTheme').onclick = () => setTheme(theme() === 'dark' ? 'light' : 'dark');
 }
