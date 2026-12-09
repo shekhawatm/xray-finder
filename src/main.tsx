@@ -1,10 +1,8 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-// order matters: the tool's own styles sit on top of the shared skin, the nav and palette on top of both
-import './styles/skin.css';
-import './styles/public.css';
-import './styles/app.css';
-import './styles/hub.css';
+// tokens first (every colour and size), then the layout, then cmdk's own attributes
+import './styles/tokens.css';
+import './styles/ui.css';
 import './styles/palette.css';
 import { App } from './tool/App';
 
