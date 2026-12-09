@@ -160,7 +160,7 @@ export function App() {
     const v = ROLES[name];
     setForm((f) => ({ ...f, title: v.title, inc: v.inc, exc: v.exc }));
     if (mode === 'raw') setModeState('builder');
-    h.say(name + ' loaded. Add a location under Advanced options.', true);
+    h.say(name + ' loaded. Add a location under Advanced options.', 'bounce', 'arms');
   };
 
   const copy = () => {
@@ -168,7 +168,7 @@ export function App() {
     if (!s) { toast('Nothing to copy yet'); return; }
     const done = () => {
       toast('Copied');
-      h.say('Copied. Paste it anywhere.', true);
+      h.say('Copied. Paste it anywhere.', 'email', 'joy');
       restartClass(outRef.current, 'flash');
     };
     const fallback = () => {
@@ -196,7 +196,7 @@ export function App() {
       exc: f.exc ? f.exc : 'intern, student',
     }));
     toast(jdToast(r));
-    h.say('Filled. Check the role and skills.', true);
+    h.say('Filled. Check the role and skills.', 'notes', 'notes');
   };
 
   const save = (nameInput: string): boolean => {
@@ -206,7 +206,7 @@ export function App() {
     if (mode === 'raw') entry.raw = raw;
     addSaved('xray', name, entry);
     toast('Saved');
-    h.say('Saved. It’s under Saved searches.', true);
+    h.say('Saved. It’s under Saved searches.', 'tasks', 'calendar');
     return true;
   };
 
@@ -249,7 +249,7 @@ export function App() {
       insertInto(id === 'title' ? titleRef.current : incRef.current, o.bi, undefined, (v) => onText(id, v));
     }
     setOpCard(i);
-    h.say(o.d);
+    h.say(o.d, 'notes');
   };
 
   const tryExample = (i: number) => {
@@ -263,7 +263,7 @@ export function App() {
     const e = EXAMPLES[i];
     setForm((f) => ({ ...f, ...e.v, emp: '', edu: '', noin: false }));
     if (mode === 'raw') setModeState('builder');
-    h.say('Example loaded. Copy it, or change the role.', true);
+    h.say('Example loaded. Copy it, or change the role.', 'bounce', 'heart');
   };
 
   /* ---------- the soft pulse on Copy, once, when the search first becomes ready ---------- */
@@ -348,8 +348,8 @@ export function App() {
           toast={toastMsg}
           pulse={pulse}
           refs={{ goG: goGRef, goN: goNRef, copy: copyRef }}
-          onGoogle={() => h.say('Opening Google. Skim page one, then refine.')}
-          onNative={() => h.say('Opening it there. Your own login applies.')}
+          onGoogle={() => h.say('Opening Google. Skim page one, then refine.', 'laptop', 'magnify')}
+          onNative={() => h.say('Opening it there. Your own login applies.', 'laptop', 'typing')}
           onCopy={copy}
         />
 
