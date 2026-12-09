@@ -149,3 +149,11 @@ textarea.input-big { border-width: 1px; border-radius: var(--r-md); padding-left
 
 /* step numbers as small keycaps */
 .how-n { border-radius: 7px; }
+
+/* a smaller Fred on phones, so the title and the tool come up sooner */
+@media (max-width: 640px) {
+  .fred { width: 60px; height: 88px; }
+  .fred img { height: 76px; bottom: 8px; }
+  .fred img.clip { height: 80px; bottom: 6px; }
+  .fred::before { width: 40px; height: 8px; margin-left: -20px; }
+}
