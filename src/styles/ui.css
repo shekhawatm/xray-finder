@@ -153,7 +153,7 @@ input::placeholder, textarea::placeholder { color: color-mix(in srgb, var(--mute
 input:hover, select:hover, textarea:hover { border-color: var(--border-strong); }
 input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: var(--ring); background: var(--surface); }
 /* the one big search box, launcher style: a magnifier on the left */
-.input-big {
+:is(input, textarea).input-big {
   min-height: 60px; font-size: 19px; letter-spacing: -.01em; padding: 14px 18px 14px 50px; border-radius: var(--r-lg);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a89a0' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: 17px 50%; background-size: 20px;
@@ -430,7 +430,7 @@ html.pk-lock { overflow: hidden; }
   .suggest > *, .examples > * { flex: none; }
   .examples { margin-top: 0; }
   .grid2, .feats, .how-steps { grid-template-columns: minmax(0, 1fr); }
-  .input-big { font-size: 17px; min-height: 56px; }
+  :is(input, textarea).input-big { font-size: 17px; min-height: 56px; }
   /* Copy stays reachable: the action bar sticks to the bottom while the tool card is on screen */
   .actions {
     order: 10; position: sticky; bottom: 0; z-index: 5; gap: 0;

@@ -1,0 +1,151 @@
+/* X-Ray Finder's own skin, loaded after the shared ui.css.
+   The feel of a command launcher: crisp, compact and keyboard-first, with a coral-red accent,
+   a faint grid behind the title, monospace labels and a borderless search line.
+   Only colours and shapes change here; the layout and behaviour stay in ui.css. */
+
+:root {
+  --r-xl: 14px;
+  --r-lg: 12px;
+  --r-md: 9px;
+  --r-sm: 7px;
+  --content: 780px;
+
+  --bg: #f5f5f6;
+  --surface: #fdfdfd;
+  --surface-2: #f1f1f3;
+  --surface-glass: rgba(253, 253, 253, .8);
+  --border: #e4e4e7;
+  --border-strong: #d0d0d6;
+  --text: #18181b;
+  --muted: #5b5b66;
+  --accent: #c8323f;
+  --accent-2: #cf3946;
+  --accent-ink: #fffafa;
+  --accent-text: #b42d39;
+  --accent-soft: #fdebec;
+  --warm: #e8833a;
+  --warm-text: #a14d10;
+  --warm-soft: #fdf0e4;
+  --good: #1f7048;
+  --bad: #b2372e;
+  --bad-soft: #fbe5e2;
+  --mark: #ffe9b3;
+  --glow-1: rgba(255, 99, 99, .16);
+  --glow-2: rgba(255, 160, 90, .10);
+  --grid: rgba(24, 24, 27, .05);
+  --shadow-lg: 0 24px 60px -28px rgba(24, 24, 27, .28), 0 2px 6px rgba(24, 24, 27, .05);
+  --shadow-btn: 0 6px 18px -8px rgba(200, 50, 63, .6), inset 0 1px 0 rgba(255, 255, 255, .2);
+}
+
+:root[data-theme="dim"] {
+  --bg: #17171b;
+  --surface: #1f1f24;
+  --surface-2: #27272d;
+  --surface-glass: rgba(31, 31, 36, .8);
+  --border: #32323a;
+  --border-strong: #44444d;
+  --text: #e9e9ee;
+  --muted: #adadb8;
+  --accent: #ff8080;
+  --accent-2: #ff9494;
+  --accent-ink: #1a0d0d;
+  --accent-text: #ff9c9c;
+  --accent-soft: #35212a;
+  --warm: #f2a46c;
+  --warm-text: #f5b585;
+  --warm-soft: #3a2a20;
+  --good: #8fd6ad;
+  --bad: #f4a49a;
+  --bad-soft: #472c2c;
+  --mark: #5b4a22;
+  --glow-1: rgba(255, 110, 110, .12);
+  --glow-2: rgba(255, 150, 90, .06);
+  --grid: rgba(255, 255, 255, .035);
+  --shadow-lg: 0 30px 70px -30px rgba(0, 0, 0, .8), 0 0 0 1px rgba(255, 255, 255, .03);
+  --shadow-btn: 0 8px 22px -10px rgba(255, 128, 128, .5), inset 0 1px 0 rgba(255, 255, 255, .3);
+}
+
+:root[data-theme="dark"] {
+  --bg: #09090b;
+  --surface: #121215;
+  --surface-2: #1b1b1f;
+  --surface-glass: rgba(18, 18, 21, .78);
+  --border: #26262b;
+  --border-strong: #36363d;
+  --text: #ededef;
+  --muted: #9d9da7;
+  --accent: #ff6363;
+  --accent-2: #ff7a7a;
+  --accent-ink: #160a0a;
+  --accent-text: #ff8a8a;
+  --accent-soft: #2a1416;
+  --warm: #ff9a5c;
+  --warm-text: #ffb07f;
+  --warm-soft: #2e1d14;
+  --good: #86d6aa;
+  --bad: #ff9a90;
+  --bad-soft: #3b2224;
+  --mark: #4b4220;
+  --glow-1: rgba(255, 99, 99, .20);
+  --glow-2: rgba(255, 140, 90, .08);
+  --grid: rgba(255, 255, 255, .04);
+  --shadow-lg: 0 40px 90px -30px rgba(0, 0, 0, .9), 0 0 0 1px rgba(255, 255, 255, .04), 0 0 90px -30px rgba(255, 99, 99, .22);
+  --shadow-btn: 0 10px 26px -10px rgba(255, 99, 99, .6), inset 0 1px 0 rgba(255, 255, 255, .3);
+}
+
+/* the glow and a faint grid that fades out under the title (decorative) */
+body::before {
+  background:
+    radial-gradient(720px 300px at 50% -90px, var(--glow-1), transparent 70%),
+    radial-gradient(420px 260px at 92% 0, var(--glow-2), transparent 70%);
+}
+body::after {
+  content: ""; position: fixed; inset: 0 0 auto 0; height: 560px; z-index: -1; pointer-events: none;
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 44px 44px; background-position: center top;
+  -webkit-mask-image: linear-gradient(to bottom, #000 20%, transparent);
+          mask-image: linear-gradient(to bottom, #000 20%, transparent);
+}
+
+/* type: monospace labels, a tight bold title */
+.eyebrow, .field-label, .field-label.big, .examples-l, .meter, .live, .how-n, kbd { font-family: var(--mono); }
+.eyebrow { text-transform: uppercase; letter-spacing: .06em; font-size: 12px; border-radius: var(--r-sm); }
+.field-label, .field-label.big { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.intro h1 { font-weight: 700; letter-spacing: -.045em; }
+.how h2 { letter-spacing: -.03em; }
+
+/* the tool window: crisp edges, the top hairline in the accent */
+.tool-card { border-color: var(--border-strong); }
+.tool-card::before { background: linear-gradient(90deg, transparent, var(--accent), var(--warm), transparent); opacity: .7; }
+
+/* the search line: borderless, like a launcher's query field, underlined when focused */
+:is(input, textarea).input-big {
+  background-color: transparent; border-width: 0 0 1px; border-radius: 0; border-color: var(--border-strong);
+  padding-left: 34px; background-position: 2px 50%; font-size: 20px; font-weight: 500;
+}
+:is(input, textarea).input-big:hover { border-color: var(--muted); }
+:is(input, textarea).input-big:focus { background-color: transparent; box-shadow: 0 1px 0 var(--accent); border-color: var(--accent); }
+textarea.input-big { border-width: 1px; border-radius: var(--r-md); padding-left: 14px; }
+
+/* network tabs and chips: square-ish and compact */
+.pills, .seg { border-radius: var(--r-md); }
+.pill, .seg button { border-radius: var(--r-sm); }
+.chip, .example { border-radius: var(--r-sm); }
+.example { font-family: var(--mono); font-size: 13px; }
+
+/* the result: a code panel with an accent edge */
+.out { border-left: 2px solid var(--accent); border-radius: var(--r-md); }
+
+/* the action bar, with a keyboard hint on the right like a launcher's footer */
+.actions { border-radius: var(--r-md); }
+.btn { border-radius: var(--r-md); }
+@media (min-width: 641px) {
+  .actions-main { align-items: center; }
+  .actions-main::after {
+    content: "Commands  ⌘K · Ctrl K"; margin-left: auto; padding: 0 6px;
+    font: 500 12px var(--mono); color: var(--muted); white-space: pre;
+  }
+}
+
+/* step numbers as small keycaps */
+.how-n { border-radius: 7px; }
