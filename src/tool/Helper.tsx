@@ -1,25 +1,14 @@
-// Fred and his speech bubble, shown in the app window's title bar.
-import { POSES } from './data';
+// Fred beside the title, with one short line from him. Click him for a tip.
+import { FredBot } from '../shared/FredBot';
 import type { HelperApi } from './useHelper';
 
 export function Helper({ h }: { h: HelperApi }) {
   return (
-    <div className="helper" aria-live="polite">
-      <div className="bubble" id="say" ref={h.bubbleRef}>{h.bubble}</div>
-      <div
-        className="fred"
-        id="fred"
-        role="img"
-        aria-label="Fred, your sourcing helper"
-        ref={h.fred.hostRef}
-        onClick={h.onClick}
-        onDoubleClick={h.onDoubleClick}
-      >
-        {POSES.map((k) => (
-          <img key={k} className={k === h.pose ? 'pose on' : 'pose'} alt="" data-k={k} src={`fred/pose-${k}.webp`} decoding="async" />
-        ))}
-        <img className="clip" alt="" hidden ref={h.fred.clipRef} />
-      </div>
+    <div className="helper">
+      <button type="button" className="fred-btn" onClick={h.onClick} aria-label="Fred, your sourcing helper. Press for a tip.">
+        <FredBot mood={h.mood} size={72} />
+      </button>
+      <p className="bubble" id="say" ref={h.bubbleRef} aria-live="polite">{h.bubble}</p>
     </div>
   );
 }

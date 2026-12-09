@@ -48,33 +48,35 @@ export function SavedPanel({ items, saveRef, onSave, onLoad, onDelete }: Props) 
   };
 
   return (
-    <div className="panel">
-      <div className="lbl" style={{ marginTop: 0 }}>Saved searches</div>
-      <div className="row">
-        <input type="text" id="sname" placeholder="Name, e.g. Security Eng, LATAM" style={{ flex: 1, minWidth: 160 }} autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} />
-        <button className="btn" type="button" id="save" ref={saveRef} onClick={() => { if (onSave(name)) setName(''); }}>Save</button>
-      </div>
-      <div id="savedList" style={{ marginTop: 8 }}>
+    <details className="card fold" open={items.length > 0 || undefined}>
+      <summary className="card-title">Saved searches{items.length ? ` (${items.length})` : ''}</summary>
+      <form className="save-row" onSubmit={(e) => { e.preventDefault(); if (onSave(name)) setName(''); }}>
+        <label className="sr-only" htmlFor="sname">Name for this search</label>
+        <input type="text" id="sname" placeholder="Name it, e.g. Designers, Bangalore" autoComplete="off" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
+        <button className="btn" type="submit" id="save" ref={saveRef}>Save</button>
+      </form>
+      <div id="savedList">
         {!items.length ? (
-          <div className="hint">Nothing saved yet.</div>
+          <p className="hint">Nothing saved yet. Saved searches stay in this browser only.</p>
         ) : (
-          items.map((s) => (
-            <div className="saved" key={s._id}>
-              <div>
-                <b>{s.name}</b>
-                <span>{' · ' + (isNetKey(s.net) ? NET[s.net].label : '') + (s.raw ? ' · raw' : '')}</span>
-              </div>
-              <div className="row">
-                <button type="button" className="chip" onClick={() => onLoad(s)}>Load</button>
-                <button type="button" className={armed.has(s._id) ? 'chip danger armed' : 'chip danger'} onClick={() => del(s._id)}>
-                  {armed.has(s._id) ? 'Click to confirm' : 'Delete'}
-                </button>
-              </div>
-            </div>
-          ))
+          <ul className="saved-list">
+            {items.map((s) => (
+              <li className="saved" key={s._id}>
+                <span className="saved-name">
+                  <b>{s.name}</b>
+                  <span>{(isNetKey(s.net) ? NET[s.net].label : '') + (s.raw ? ' · written by hand' : '')}</span>
+                </span>
+                <span className="saved-btns">
+                  <button type="button" className="chip" onClick={() => onLoad(s)}>Load</button>
+                  <button type="button" className={armed.has(s._id) ? 'chip danger armed' : 'chip danger'} onClick={() => del(s._id)}>
+                    {armed.has(s._id) ? 'Press again to delete' : 'Delete'}
+                  </button>
+                </span>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
-      <div className="hint">Saved in this browser.</div>
-    </div>
+    </details>
   );
 }

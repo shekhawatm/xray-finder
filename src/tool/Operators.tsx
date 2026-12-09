@@ -1,4 +1,4 @@
-// The Boolean operators cheat sheet, tucked behind a toggle (open state in localStorage 'pub-ops').
+// The search operators cheat sheet, under Advanced options (open state in localStorage 'pub-ops').
 import type { RefObject } from 'react';
 import { ICONS } from '../shared/icons';
 import { OPS } from './data';
@@ -16,42 +16,29 @@ interface Props {
 export function Operators({ open, onToggle, toggleRef, active, onOp, onTry }: Props) {
   const o = active === null ? null : OPS[active];
   return (
-    <>
-      <button
-        type="button"
-        className={open ? 'pub-optoggle on' : 'pub-optoggle'}
-        aria-controls="opPanel"
-        aria-expanded={open}
-        ref={toggleRef}
-        onClick={onToggle}
-      >
-        <span>{open ? 'Hide Boolean operators' : 'Show Boolean operators'}</span>
+    <div className="adv-block">
+      <button type="button" className="disclose" aria-controls="opPanel" aria-expanded={open} ref={toggleRef} onClick={onToggle}>
+        <span>Search operators, explained</span>
         {ICONS.chev}
       </button>
-      <div className="panel" style={{ marginBottom: 16 }} id="opPanel" hidden={!open}>
-        <div className="lbl" style={{ marginTop: 0 }}>
-          Boolean operators <span style={{ fontWeight: 400 }}>· tap one to insert it and see what it does</span>
-        </div>
-        <div className="row" id="opRow">
+      <div id="opPanel" hidden={!open}>
+        <p className="hint">Tap one to add it where your cursor is and see what it does.</p>
+        <div className="chips" id="opRow">
           {OPS.map((op, i) => (
-            <button key={op.t} type="button" className={i === active ? 'chip op on' : 'chip op'} data-op={i} title={op.d} onClick={() => onOp(i)}>
+            <button key={op.t} type="button" className="chip mono" aria-pressed={i === active} data-op={i} title={op.d} onClick={() => onOp(i)}>
               {op.t}
             </button>
           ))}
         </div>
-        <div className="opcard" id="opCard" hidden={!o}>
-          {o && active !== null && (
-            <>
-              <div className="opt"><b>{o.t}</b><span>{o.d}</span></div>
-              <code>{o.ex}</code>
-              <div className="opb">{o.b}</div>
-              <div className="row">
-                <button className="btn" type="button" id="tryEx" onClick={() => onTry(active)}>Try this example in Raw</button>
-              </div>
-            </>
-          )}
-        </div>
+        {o && active !== null && (
+          <div className="opcard" id="opCard">
+            <p><b className="mono">{o.t}</b> {o.d}</p>
+            <code>{o.ex}</code>
+            <p className="hint">{o.b}</p>
+            <button className="btn ghost" type="button" id="tryEx" onClick={() => onTry(active)}>Try this example</button>
+          </div>
+        )}
       </div>
-    </>
+    </div>
   );
 }

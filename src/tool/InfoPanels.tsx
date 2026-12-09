@@ -1,32 +1,29 @@
-// The right column's reading panels: the plain-English explanation and the per-network how-to.
+// Under the result: the search in plain words, and short tips for the picked network.
 import { explain } from './query';
 import type { Network } from './data';
 
 export function ExplainPanel({ str }: { str: string }) {
   const lines = str ? explain(str) : [];
+  if (!lines.length) return null;
   return (
-    <div className="panel">
-      <div className="lbl" style={{ marginTop: 0 }}>In plain English</div>
+    <section className="card" aria-labelledby="explainL">
+      <h2 className="card-title" id="explainL">What this search does</h2>
       <ul className="explain" id="explain">
-        {lines.length ? (
-          lines.map((line, i) => (
-            <li key={i}>{line.map((seg, j) => (typeof seg === 'string' ? seg : <b key={j}>{seg.b}</b>))}</li>
-          ))
-        ) : (
-          <li className="muted">Add a job title or keyword and the search is explained here.</li>
-        )}
+        {lines.map((line, i) => (
+          <li key={i}>{line.map((seg, j) => (typeof seg === 'string' ? seg : <b key={j}>{seg.b}</b>))}</li>
+        ))}
       </ul>
-    </div>
+    </section>
   );
 }
 
 export function StepsPanel({ n }: { n: Network }) {
   return (
-    <div className="panel">
-      <div className="lbl" style={{ marginTop: 0 }} id="stepsLbl">{'How to use ' + n.label}</div>
+    <details className="card fold">
+      <summary className="card-title" id="stepsLbl">{'Tips for ' + n.label}</summary>
       <ol className="steps" id="steps">
         {n.steps.map((s) => <li key={s}>{s}</li>)}
       </ol>
-    </div>
+    </details>
   );
 }

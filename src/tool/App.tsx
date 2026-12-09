@@ -11,10 +11,11 @@ import { isNetKey, NET, NET_KEYS, OPS, ROLES, type NetKey, type Network } from '
 import { restartClass, shown } from './dom';
 import { Helper } from './Helper';
 import { ExplainPanel, StepsPanel } from './InfoPanels';
-import { BuilderForm, JdPanel, RawPanel } from './Inputs';
+import { AdvancedFields, JdPanel, MainInput, RawPanel } from './Inputs';
 import { Operators } from './Operators';
-import { OutputPanel } from './OutputPanel';
-import { NetworkTabs, QuickStart } from './Pickers';
+import { ActionBar, ResultPanel } from './OutputPanel';
+import { Examples, NetworkPicker, QuickStart } from './Pickers';
+import { EXAMPLES } from './examples';
 import {
   addRecruiterTerms, appendTerm, build, currentString, DEFAULT_FORM, EMPTY_FORM, exampleRaw, insertText, jdToast,
   mergeVals, parseJd, split, suggestions, tidy, words, type FormVals, type Mode, type TextFieldId,
@@ -67,6 +68,7 @@ export function App() {
   const mBRef = useRef<HTMLButtonElement>(null);
   const mRRef = useRef<HTMLButtonElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const advRef = useRef<HTMLDetailsElement>(null);
   const tabRefs = useRef(new Map<NetKey, HTMLButtonElement>());
   const roleRefs = useRef(new Map<string, HTMLButtonElement>());
   const caret = useRef<{ el: HTMLInputElement | HTMLTextAreaElement; pos: number } | null>(null);
@@ -151,14 +153,14 @@ export function App() {
     setRenders((r) => r + 1);
     h.say(NET[k].say);
     h.turn(k);
-    el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    void el;
   };
 
   const pickRole = (name: string) => {
     const v = ROLES[name];
     setForm((f) => ({ ...f, title: v.title, inc: v.inc, exc: v.exc }));
     if (mode === 'raw') setModeState('builder');
-    h.say(name + ' loaded. Add a country.', 'bounce', 'arms');
+    h.say(name + ' loaded. Add a location under Advanced options.', true);
   };
 
   const copy = () => {
@@ -166,7 +168,7 @@ export function App() {
     if (!s) { toast('Nothing to copy yet'); return; }
     const done = () => {
       toast('Copied');
-      h.say('Copied. Paste it anywhere.', 'email', 'joy');
+      h.say('Copied. Paste it anywhere.', true);
       restartClass(outRef.current, 'flash');
     };
     const fallback = () => {
@@ -194,7 +196,7 @@ export function App() {
       exc: f.exc ? f.exc : 'intern, student',
     }));
     toast(jdToast(r));
-    h.say('Filled. Check the title and keywords.', 'notes', 'notes');
+    h.say('Filled. Check the role and skills.', true);
   };
 
   const save = (nameInput: string): boolean => {
@@ -204,7 +206,7 @@ export function App() {
     if (mode === 'raw') entry.raw = raw;
     addSaved('xray', name, entry);
     toast('Saved');
-    h.say('Saved. It’s under Saved searches.', 'tasks', 'calendar');
+    h.say('Saved. It’s under Saved searches.', true);
     return true;
   };
 
@@ -247,7 +249,7 @@ export function App() {
       insertInto(id === 'title' ? titleRef.current : incRef.current, o.bi, undefined, (v) => onText(id, v));
     }
     setOpCard(i);
-    h.say(o.d, 'notes');
+    h.say(o.d);
   };
 
   const tryExample = (i: number) => {
@@ -256,31 +258,50 @@ export function App() {
     h.say('Loaded. Open it in Google and see what changes.');
   };
 
+  /** One of the three examples under the big box: fills the whole form. */
+  const pickExample = (i: number) => {
+    const e = EXAMPLES[i];
+    setForm((f) => ({ ...f, ...e.v, emp: '', edu: '', noin: false }));
+    if (mode === 'raw') setModeState('builder');
+    h.say('Example loaded. Copy it, or change the role.', true);
+  };
+
+  /* ---------- the soft pulse on Copy, once, when the search first becomes ready ---------- */
+  const [pulse, setPulse] = useState(0);
+  const hadStr = useRef(has);
+  useEffect(() => {
+    if (has && !hadStr.current) setPulse((p) => p + 1);
+    hadStr.current = has;
+  }, [has]);
+
   /* ---------- ⌘K palette ---------- */
   useCommands('xray', () => {
     const c: Command[] = [];
     NET_KEYS.forEach((k) => {
       const el = tabRefs.current.get(k);
-      if (el) c.push({ group: 'Networks', label: 'Search ' + textOf(el), run: () => { el.click(); jumpTo(el); } });
+      if (el) c.push({ group: 'Networks', label: 'Search ' + textOf(el), run: () => { el.click(); jumpTo(tabRefs.current.get(k)); } });
     });
+    EXAMPLES.forEach((e, i) => c.push({ group: 'Examples', label: e.label, run: () => { pickExample(i); jumpTo(titleRef.current); } }));
     Object.keys(ROLES).forEach((r) => {
       const el = roleRefs.current.get(r);
-      if (el) c.push({ group: 'Roles', label: textOf(el), run: () => { el.click(); jumpTo(el); } });
+      if (el) c.push({ group: 'Roles', label: textOf(el), run: () => { el.click(); jumpTo(titleRef.current); } });
     });
     const actions: [RefObject<HTMLElement>, string | null][] = [
+      [copyRef, 'Copy the search'],
       [goGRef, 'Open the search in Google'],
       [goNRef, null],
-      [copyRef, 'Copy the search string'],
-      [saveRef, 'Save this search'],
-      [mRRef, 'Write a raw string'],
-      [mBRef, 'Use the builder'],
     ];
     actions.forEach(([ref, label]) => {
       const el = ref.current;
-      if (shown(el)) c.push({ group: 'Actions', label: label ?? textOf(el), run: () => el.click() });
+      if (shown(el) && str) c.push({ group: 'Actions', label: label ?? textOf(el), run: () => el.click() });
     });
+    if (str) c.push({ group: 'Actions', label: 'Save this search', run: () => save('') });
+    c.push(isRaw
+      ? { group: 'Actions', label: 'Use the simple form', run: () => setMode('builder') }
+      : { group: 'Actions', label: 'Write the search yourself', run: () => { setMode('raw'); setTimeout(() => rawRef.current?.focus(), 40); } });
+    c.push({ group: 'Actions', label: 'Show advanced options', run: () => { if (advRef.current) { advRef.current.open = true; jumpTo(advRef.current); } } });
     const ot = toggleRef.current;
-    if (ot) c.push({ group: 'Actions', label: (ot.getAttribute('aria-expanded') === 'true' ? 'Hide' : 'Show') + ' Boolean operators', run: () => { ot.click(); jumpTo(ot); } });
+    if (ot) c.push({ group: 'Actions', label: (opsOpen ? 'Hide' : 'Show') + ' search operators', run: () => { if (advRef.current) advRef.current.open = true; ot.click(); jumpTo(ot); } });
     return c;
   });
 
@@ -288,76 +309,87 @@ export function App() {
   const isRaw = mode === 'raw';
   const native = n.native && !isRaw ? { label: n.nativeLabel ?? 'Open natively', href: n.native(built.core), on: !!built.core } : null;
   const note = w > 32
-    ? 'This string is longer than the 32 words Google reads, so the last exclusions may be ignored. Drop a title variation or a keyword, or untick Leave out India.'
+    ? 'This search is longer than the 32 words Google reads, so the last “leave out” words may be ignored. Remove a role or a skill, or untick Leave out India.'
     : !isRaw && form.noin && !/india/i.test(form.loc)
-      ? 'India and its main cities are excluded. Google sometimes drops exclusions on long strings, so skim the first page of results.'
+      ? 'India and its main cities are left out. Google sometimes drops these on long searches, so skim the first page of results.'
       : '';
 
   return (
-    <Shell site={site} heroTextClass="heroText" helper={<Helper h={h} />}>
-      <NetworkTabs net={net} onPick={pickNet} refs={tabRefs} />
-      <QuickStart onPick={pickRole} refs={roleRefs} />
+    <Shell site={site} helper={<Helper h={h} />}>
+      <div className="tool-card">
+        <NetworkPicker net={net} onPick={pickNet} refs={tabRefs} />
 
-      <div className="modebar">
-        <div className="seg" role="group" aria-label="Mode">
-          <button type="button" className={isRaw ? '' : 'on'} id="mB" ref={mBRef} onClick={() => setMode('builder')}>Builder</button>
-          <button type="button" className={isRaw ? 'on' : ''} id="mR" ref={mRRef} onClick={() => setMode('raw')}>Raw string</button>
-        </div>
-        <span className="hint" id="modeHint" style={{ margin: 0 }}>
-          {isRaw ? 'Write any Boolean string yourself.' : 'Fill the boxes. The string builds itself.'}
-        </span>
-      </div>
-
-      <Operators open={opsOpen} onToggle={() => setOpsOpen((o) => !o)} toggleRef={toggleRef} active={opCard} onOp={onOp} onTry={tryExample} />
-
-      <div className="cols">
-        <div className="stack">
+        {isRaw ? (
           <RawPanel
-            hidden={!isRaw}
             value={raw}
             inputRef={rawRef}
             onInput={onRaw}
-            onFromBuilder={() => { setRaw(built.str); h.say('Loaded the builder string. Edit away.'); }}
+            onFromBuilder={() => { setRaw(built.str); h.say('Copied in the form’s search. Edit away.'); }}
             onTidy={() => setRaw((r) => tidy(r))}
+            onBack={() => setMode('builder')}
           />
-          <BuilderForm
-            hidden={isRaw}
+        ) : (
+          <MainInput
             form={form}
-            li={!!n.li}
             suggestions={suggestions(form.title)}
-            refs={{ title: titleRef, inc: incRef, exc: excRef }}
+            inputRef={titleRef}
             onText={onText}
-            onEdu={(v) => { h.clearLast(); setForm((f) => ({ ...f, edu: v })); }}
-            onNoin={(v) => { h.clearLast(); setForm((f) => ({ ...f, noin: v })); }}
             onFocusField={(id) => { lastField.current = id; }}
             onSuggest={(t) => setForm((f) => ({ ...f, title: appendTerm(f.title, t) }))}
-            onAddRecruiter={() => setForm((f) => ({ ...f, exc: addRecruiterTerms(f.exc) }))}
           />
-          <JdPanel onFill={fillFromJd} />
-        </div>
+        )}
+        {!isRaw && <Examples onPick={pickExample} />}
 
-        <div className="stack">
-          <OutputPanel
-            str={str}
-            prev={prev}
-            raw={isRaw}
-            words={w}
-            liveText={liveText}
-            native={native}
-            toast={toastMsg}
-            note={note}
-            refs={{ out: outRef, live: liveRef, goG: goGRef, goN: goNRef, copy: copyRef }}
-            onGoogle={() => h.say('Opening Google. Skim page one, then refine.', 'laptop', 'magnify')}
-            onNative={() => h.say('Opening it natively. Your own login applies there.', 'laptop', 'typing')}
-            onCopy={copy}
-          />
-          <ExplainPanel str={str} />
-          <SavedPanel items={savedItems} saveRef={saveRef} onSave={save} onLoad={load} onDelete={del} />
-          <StepsPanel n={n} />
-        </div>
+        <ResultPanel str={str} prev={prev} raw={isRaw} words={w} liveText={liveText} note={note} refs={{ out: outRef, live: liveRef }} />
+
+        <ActionBar
+          str={str}
+          native={native}
+          toast={toastMsg}
+          pulse={pulse}
+          refs={{ goG: goGRef, goN: goNRef, copy: copyRef }}
+          onGoogle={() => h.say('Opening Google. Skim page one, then refine.')}
+          onNative={() => h.say('Opening it there. Your own login applies.')}
+          onCopy={copy}
+        />
+
+        <details className="adv" ref={advRef}>
+          <summary>
+            <span>Advanced options</span>
+            <span className="adv-sum">Location, must-have skills, words to leave out, and more</span>
+          </summary>
+          <div className="adv-body">
+            <AdvancedFields
+              form={form}
+              li={!!n.li}
+              disabled={isRaw}
+              refs={{ inc: incRef, exc: excRef }}
+              onText={onText}
+              onEdu={(v) => { h.clearLast(); setForm((f) => ({ ...f, edu: v })); }}
+              onNoin={(v) => { h.clearLast(); setForm((f) => ({ ...f, noin: v })); }}
+              onFocusField={(id) => { lastField.current = id; }}
+              onAddRecruiter={() => setForm((f) => ({ ...f, exc: addRecruiterTerms(f.exc) }))}
+            />
+            <QuickStart onPick={pickRole} refs={roleRefs} />
+            <JdPanel onFill={fillFromJd} />
+            <div className="adv-block">
+              <span className="field-label" id="modeL">How to build the search</span>
+              <div className="seg" role="group" aria-labelledby="modeL">
+                <button type="button" aria-pressed={!isRaw} id="mB" ref={mBRef} onClick={() => setMode('builder')}>Simple form</button>
+                <button type="button" aria-pressed={isRaw} id="mR" ref={mRRef} onClick={() => setMode('raw')}>Write it yourself</button>
+              </div>
+            </div>
+            <Operators open={opsOpen} onToggle={() => setOpsOpen((o) => !o)} toggleRef={toggleRef} active={opCard} onOp={onOp} onTry={tryExample} />
+          </div>
+        </details>
       </div>
 
-      <p className="foot">Results are public pages that search engines have indexed. Google reads only the first 32 words of a query, so long strings can lose their last exclusions. Skim page one, then tighten.</p>
+      <div className="below">
+        <ExplainPanel str={str} />
+        <SavedPanel items={savedItems} saveRef={saveRef} onSave={save} onLoad={load} onDelete={del} />
+        <StepsPanel n={n} />
+        <p className="fine">Results are public pages that search engines have indexed. Google reads only the first 32 words of a search, so long ones can lose their last “leave out” words. Skim page one, then tighten.</p>
+      </div>
     </Shell>
   );
 }
