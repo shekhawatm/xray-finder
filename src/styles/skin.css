@@ -157,3 +157,11 @@ textarea.input-big { border-width: 1px; border-radius: var(--r-md); padding-left
   .fred img.clip { height: 80px; bottom: 6px; }
   .fred::before { width: 40px; height: 8px; margin-left: -20px; }
 }
+
+/* a smaller Fred on desktop too, so the title leads */
+@media (min-width: 641px) {
+  .fred { width: 84px; height: 120px; }
+  .fred img { height: 104px; bottom: 10px; }
+  .fred img.clip { height: 110px; bottom: 7px; }
+  .fred::before { width: 56px; height: 10px; margin-left: -28px; }
+}
