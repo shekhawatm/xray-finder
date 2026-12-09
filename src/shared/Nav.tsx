@@ -15,7 +15,7 @@ export function Nav({ self, links }: { self: ToolId; links: Record<ToolId, strin
     <header className="topbar">
       <nav className="topbar-in" aria-label="Sourcing tools">
         <a className="brand" href="./" aria-label={LABEL[self] + ', home'}>
-          <FredBot size={30} />
+          <FredBot size={34} />
           <span className="brand-t">Sourcing Tools</span>
         </a>
         <a className="nav-link" href={safeUrl(links[other])} aria-label={"Open " + LABEL[other]} title={LABEL[other]}>
