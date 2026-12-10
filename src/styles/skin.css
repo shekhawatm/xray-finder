@@ -1,99 +1,115 @@
 /* The sourcing-app skin, shared by X-Ray Finder and Boolean Stringer and loaded after ui.css.
-   Calm and flat, like a modern recruiting app: a near-white page, white cards with hairline borders
-   and no heavy shadows, one deep violet accent, medium-weight headings, small 8px controls,
-   a big rounded search box and a grey pill switcher. Only colours, shapes and spacing change here;
+   Calm and warm, inspired by modern productivity apps: a warm off-white page, white cards with a barely-there edge,
+   warm charcoal text in light weights, one muted violet accent, deep indigo main buttons, a soft lavender-and-sky
+   glow behind the title and quiet tabs. Only colours, shapes and spacing change here;
    the layout and behaviour stay in ui.css. System fonts only: nothing is downloaded. */
 
 :root {
   --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --r-xl: 16px;
   --r-lg: 12px;
-  --r-md: 8px;
-  --r-sm: 6px;
+  --r-md: 10px;
+  --r-sm: 8px;
   --content: 760px;
 
-  --bg: #fcfcfc;
+  --bg: #f7f5f2;
   --surface: #ffffff;
-  --surface-2: #f5f5f5;
-  --surface-glass: rgba(255, 255, 255, .86);
-  --border: #e5e5e5;
-  --border-strong: #d4d4d4;
-  --text: #0a0a0a;
-  --muted: #666666;
-  --accent: #7600bc;
-  --accent-2: #8410cf;
+  --surface-2: #f2f0eb;
+  --surface-glass: rgba(255, 255, 255, .78);
+  --border: #e6e3dd;
+  --border-strong: #d6d2ca;
+  --text: #292827;
+  --muted: #5f5d59;
+  --accent: #714cb6;
+  --accent-2: #7d58c4;
   --accent-ink: #ffffff;
-  --accent-text: #7600bc;
-  --accent-soft: #f3e8fa;
-  --warm: #b56be0;
-  --warm-text: #8a2fb5;
-  --warm-soft: #f7effc;
-  --good: #1d7a4c;
+  --accent-text: #6a44ad;
+  --accent-soft: #ede6ff;
+  --warm: #9a7fd8;
+  --warm-text: #6a44ad;
+  --warm-soft: #f3efff;
+  --good: #1d7048;
   --bad: #b42318;
   --bad-soft: #fdecea;
-  --mark: #f3e8fa;
-  --glow-1: rgba(152, 92, 240, .16);
+  --mark: #e8e0ff;
+  --cta: #1b1938;
+  --cta-2: #2a2654;
+  --cta-ink: #ffffff;
+  --glow-1: rgba(184, 160, 255, .42);
+  --glow-2: rgba(150, 196, 255, .30);
   --shadow-sm: none;
-  --shadow-md: 0 8px 24px -12px rgba(10, 10, 10, .14);
-  --shadow-lg: none;
-  --shadow-btn: none;
+  --shadow-md: 0 10px 30px -14px rgba(41, 40, 39, .2);
+  --shadow-lg: 0 0 0 1px rgba(71, 69, 67, .04), 0 18px 48px -28px rgba(41, 40, 39, .22);
+  --shadow-btn: 0 1px 2px rgba(20, 20, 19, .24);
   --ring: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
 :root[data-theme="dim"] {
-  --bg: #1a191d;
-  --surface: #222126;
-  --surface-2: #2a292f;
-  --surface-glass: rgba(34, 33, 38, .86);
-  --border: #34333a;
-  --border-strong: #46454d;
-  --text: #ededf0;
-  --muted: #a9a8b2;
-  --accent: #c79bf2;
-  --accent-2: #d3b0f6;
-  --accent-ink: #1a1220;
-  --accent-text: #d2acf7;
-  --accent-soft: #33283f;
-  --warm: #d9a6f5;
-  --warm-text: #e0b6f8;
-  --warm-soft: #2f2738;
+  --bg: #1d1b22;
+  --surface: #24222b;
+  --surface-2: #2b2833;
+  --surface-glass: rgba(36, 34, 43, .82);
+  --border: #36333f;
+  --border-strong: #4a4655;
+  --text: #efedf3;
+  --muted: #b1adbb;
+  --accent: #c2aef5;
+  --accent-2: #cfbef8;
+  --accent-ink: #1b1938;
+  --accent-text: #cbb9f7;
+  --accent-soft: #352d4a;
+  --warm: #cbb9f7;
+  --warm-text: #d6c8fa;
+  --warm-soft: #2f2a3c;
   --good: #8fd6ad;
   --bad: #f4a49a;
   --bad-soft: #472c2c;
-  --mark: #3f2f52;
-  --glow-1: rgba(199, 155, 242, .10);
-  --shadow-md: 0 8px 24px -12px rgba(0, 0, 0, .6);
+  --mark: #40355a;
+  --cta: #e8e0ff;
+  --cta-2: #f1ecff;
+  --cta-ink: #1b1938;
+  --glow-1: rgba(160, 130, 240, .16);
+  --glow-2: rgba(110, 160, 240, .08);
+  --shadow-md: 0 10px 30px -14px rgba(0, 0, 0, .6);
+  --shadow-lg: 0 0 0 1px rgba(255, 255, 255, .03);
+  --shadow-btn: none;
 }
 
 :root[data-theme="dark"] {
-  --bg: #0b0b0c;
-  --surface: #131315;
-  --surface-2: #1b1b1e;
-  --surface-glass: rgba(19, 19, 21, .86);
-  --border: #26262a;
-  --border-strong: #37373c;
-  --text: #f2f2f3;
-  --muted: #a1a1aa;
-  --accent: #b98af0;
-  --accent-2: #c8a2f4;
-  --accent-ink: #140d1c;
-  --accent-text: #c9a6f6;
-  --accent-soft: #24192f;
-  --warm: #d7a3f5;
-  --warm-text: #ddb3f7;
-  --warm-soft: #231a2c;
+  --bg: #100e15;
+  --surface: #17151d;
+  --surface-2: #1e1b26;
+  --surface-glass: rgba(23, 21, 29, .82);
+  --border: #2a2733;
+  --border-strong: #3b3746;
+  --text: #f2f0f5;
+  --muted: #a9a5b3;
+  --accent: #b9a3f2;
+  --accent-2: #c8b6f5;
+  --accent-ink: #15122b;
+  --accent-text: #c4b1f5;
+  --accent-soft: #281f3d;
+  --warm: #c4b1f5;
+  --warm-text: #d0c1f8;
+  --warm-soft: #221c30;
   --good: #86d6aa;
   --bad: #ff9a90;
   --bad-soft: #3b2224;
-  --mark: #352548;
-  --glow-1: rgba(185, 138, 240, .09);
-  --shadow-md: 0 8px 24px -12px rgba(0, 0, 0, .8);
+  --mark: #382c52;
+  --cta: #e8e0ff;
+  --cta-2: #f1ecff;
+  --cta-ink: #15122b;
+  --glow-1: rgba(140, 110, 230, .2);
+  --glow-2: rgba(90, 140, 230, .09);
+  --shadow-md: 0 10px 30px -14px rgba(0, 0, 0, .8);
+  --shadow-lg: 0 0 0 1px rgba(255, 255, 255, .04);
+  --shadow-btn: none;
 }
 
 body { font-family: var(--font); letter-spacing: -.006em; }
 
 /* one faint lavender wash at the very top, nothing else behind the page (decorative) */
-body::before { height: 520px; background: radial-gradient(900px 360px at 50% -200px, var(--glow-1), transparent 70%); }
+body::before { height: 620px; background: radial-gradient(720px 340px at 28% 10px, var(--glow-1), transparent 70%), radial-gradient(680px 320px at 80% 40px, var(--glow-2), transparent 70%); }
 body::after { content: none; }
 
 /* top bar: a flat strip with a hairline, like an app header */
@@ -114,7 +130,7 @@ kbd { border-radius: 5px; background: var(--surface); border: 1px solid var(--bo
 .bubble { border-radius: 12px 12px 4px 12px; box-shadow: var(--shadow-md); border-color: var(--border); }
 .eyebrow { background: var(--surface); border: 1px solid var(--border); color: var(--muted); font-family: var(--font); text-transform: none; letter-spacing: 0; font-weight: 500; }
 .eyebrow::before { background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-.intro h1 { font-family: var(--font); font-size: 40px; font-weight: 600; letter-spacing: -.03em; line-height: 1.1; }
+.intro h1 { font-family: var(--font); font-size: 42px; font-weight: 500; letter-spacing: -.03em; line-height: 1.1; }
 .lede { color: var(--muted); margin-inline: 0; }
 .fred { width: 84px; height: 120px; }
 .fred img { height: 104px; bottom: 10px; }
@@ -122,7 +138,7 @@ kbd { border-radius: 5px; background: var(--surface); border: 1px solid var(--bo
 .fred::before { width: 56px; height: 10px; margin-left: -28px; }
 
 /* the tool: a flat white card with a hairline border */
-.tool-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-xl); box-shadow: none; }
+.tool-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-xl); box-shadow: var(--shadow-lg); }
 .tool-card::before { display: none; }
 .field-label, .field-label.big { font-family: var(--font); font-size: var(--fs-sm); font-weight: 500; color: var(--text); text-transform: none; letter-spacing: 0; }
 .examples-l, .meter, .live, .how-n { font-family: var(--font); }
@@ -145,7 +161,7 @@ input.input-big:focus { box-shadow: var(--ring), 0 12px 32px -20px rgba(10, 10, 
 
 /* switchers: a grey track with a white pill for the chosen option */
 .pills, .seg { background: var(--surface-2); border: 0; border-radius: 999px; padding: 3px; }
-.pill, .seg button { border-radius: 999px; min-height: 36px; font-weight: 400; }
+.pill, .seg button { border-radius: 999px; min-height: 36px; font-weight: 400; color: var(--muted); }
 .pill[aria-pressed="true"], .seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); font-weight: 500; box-shadow: 0 0 0 1px var(--border); }
 
 /* chips: soft violet tags; examples: quiet buttons with a small violet icon */
@@ -160,14 +176,14 @@ input.input-big:focus { box-shadow: var(--ring), 0 12px 32px -20px rgba(10, 10, 
 .out { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: none; }
 
 /* buttons: small radius; the main action is solid violet */
-.btn { border-radius: var(--r-md); box-shadow: none; font-weight: 500; }
+.btn { border-radius: var(--r-md); box-shadow: none; font-weight: 500; border-color: var(--border-strong); }
 .btn:hover { transform: none; background: var(--surface-2); }
 .btn:active { transform: scale(.98); }
-.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; box-shadow: none; filter: none; }
-.btn.primary:hover { background: var(--accent-2); box-shadow: none; filter: none; }
+.btn.primary { background: var(--cta); color: var(--cta-ink); border-color: transparent; box-shadow: var(--shadow-btn), 0 0 0 1px color-mix(in srgb, var(--cta) 70%, var(--accent)); filter: none; }
+.btn.primary:hover { background: var(--cta-2); box-shadow: var(--shadow-btn), 0 0 0 1px var(--accent); filter: none; }
 .btn.primary::after { content: none; }
 .btn.primary[data-pulse] { animation: none; }
-.btn.big { border-radius: 10px; }
+.btn.big { border-radius: 12px; }
 
 /* the action bar sits flat on the card */
 .actions { background: none; border: 0; padding: 0; margin: 0; border-radius: 0; }
@@ -178,7 +194,7 @@ input.input-big:focus { box-shadow: var(--ring), 0 12px 32px -20px rgba(10, 10, 
 .card:hover { transform: none; box-shadow: none; border-color: var(--border-strong); }
 
 /* how it works: plain white cards with a soft violet number tile */
-.how h2 { font-family: var(--font); font-weight: 600; letter-spacing: -.02em; }
+.how h2 { font-family: var(--font); font-weight: 500; letter-spacing: -.025em; }
 .how-steps li { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: none; }
 .how-steps li:hover { transform: none; box-shadow: none; border-color: var(--border-strong); }
 .how-n { border-radius: 8px; background: var(--accent-soft); color: var(--accent-text); box-shadow: none; }
