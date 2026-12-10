@@ -1,6 +1,7 @@
 // Where to search (three popular networks, the rest behind "More networks"), the three examples that
 // fill the form, and the common-role presets that live under Advanced options.
 import { useState, type MutableRefObject } from 'react';
+import { Brand } from '../shared/brands';
 import { ICONS } from '../shared/icons';
 import { NET, NET_KEYS, ROLES, type NetKey } from './data';
 import { EXAMPLES } from './examples';
@@ -29,7 +30,7 @@ export function NetworkPicker({ net, onPick, refs }: NetProps) {
       ref={setRef(k)}
       onClick={(e) => { onPick(k, e.currentTarget); setMore(false); }}
     >
-      {NET[k].label}
+      <Brand k={k} />{NET[k].label}
     </button>
   );
   return (
