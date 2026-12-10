@@ -202,6 +202,13 @@ input.input-big:focus { box-shadow: var(--ring), 0 12px 32px -20px rgba(10, 10, 
 /* the command palette matches */
 .pk-box { border-radius: 14px; }
 
+/* network logos: small marks before each network's name, and a soft tile on each string card */
+.brand-ic { width: 16px; height: 16px; flex: none; display: block; }
+.pill .brand-ic { margin-left: -2px; }
+.pill:not([aria-pressed="true"]) .brand-ic { opacity: .9; }
+.scard-ic { display: inline-grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 8px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--border); }
+.scard-ic .brand-ic { width: 16px; height: 16px; }
+
 @media (max-width: 640px) {
   .intro h1 { font-size: 30px; }
   .helper .bubble { display: none; }
