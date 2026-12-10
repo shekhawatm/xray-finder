@@ -1,167 +1,193 @@
-/* X-Ray Finder's own skin, loaded after the shared ui.css.
-   The feel of a command launcher: crisp, compact and keyboard-first, with a coral-red accent,
-   a faint grid behind the title, monospace labels and a borderless search line.
-   Only colours and shapes change here; the layout and behaviour stay in ui.css. */
+/* The sourcing-app skin, shared by X-Ray Finder and Boolean Stringer and loaded after ui.css.
+   Calm and flat, like a modern recruiting app: a near-white page, white cards with hairline borders
+   and no heavy shadows, one deep violet accent, medium-weight headings, small 8px controls,
+   a big rounded search box and a grey pill switcher. Only colours, shapes and spacing change here;
+   the layout and behaviour stay in ui.css. System fonts only: nothing is downloaded. */
 
 :root {
-  --r-xl: 14px;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --r-xl: 16px;
   --r-lg: 12px;
-  --r-md: 9px;
-  --r-sm: 7px;
-  --content: 780px;
+  --r-md: 8px;
+  --r-sm: 6px;
+  --content: 760px;
 
-  --bg: #f5f5f6;
-  --surface: #fdfdfd;
-  --surface-2: #f1f1f3;
-  --surface-glass: rgba(253, 253, 253, .8);
-  --border: #e4e4e7;
-  --border-strong: #d0d0d6;
-  --text: #18181b;
-  --muted: #5b5b66;
-  --accent: #c8323f;
-  --accent-2: #cf3946;
-  --accent-ink: #fffafa;
-  --accent-text: #b42d39;
-  --accent-soft: #fdebec;
-  --warm: #e8833a;
-  --warm-text: #a14d10;
-  --warm-soft: #fdf0e4;
-  --good: #1f7048;
-  --bad: #b2372e;
-  --bad-soft: #fbe5e2;
-  --mark: #ffe9b3;
-  --glow-1: rgba(255, 99, 99, .16);
-  --glow-2: rgba(255, 160, 90, .10);
-  --grid: rgba(24, 24, 27, .05);
-  --shadow-lg: 0 24px 60px -28px rgba(24, 24, 27, .28), 0 2px 6px rgba(24, 24, 27, .05);
-  --shadow-btn: 0 6px 18px -8px rgba(200, 50, 63, .6), inset 0 1px 0 rgba(255, 255, 255, .2);
+  --bg: #fcfcfc;
+  --surface: #ffffff;
+  --surface-2: #f5f5f5;
+  --surface-glass: rgba(255, 255, 255, .86);
+  --border: #e5e5e5;
+  --border-strong: #d4d4d4;
+  --text: #0a0a0a;
+  --muted: #666666;
+  --accent: #7600bc;
+  --accent-2: #8410cf;
+  --accent-ink: #ffffff;
+  --accent-text: #7600bc;
+  --accent-soft: #f3e8fa;
+  --warm: #b56be0;
+  --warm-text: #8a2fb5;
+  --warm-soft: #f7effc;
+  --good: #1d7a4c;
+  --bad: #b42318;
+  --bad-soft: #fdecea;
+  --mark: #f3e8fa;
+  --glow-1: rgba(152, 92, 240, .16);
+  --shadow-sm: none;
+  --shadow-md: 0 8px 24px -12px rgba(10, 10, 10, .14);
+  --shadow-lg: none;
+  --shadow-btn: none;
+  --ring: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
 :root[data-theme="dim"] {
-  --bg: #17171b;
-  --surface: #1f1f24;
-  --surface-2: #27272d;
-  --surface-glass: rgba(31, 31, 36, .8);
-  --border: #32323a;
-  --border-strong: #44444d;
-  --text: #e9e9ee;
-  --muted: #adadb8;
-  --accent: #ff8080;
-  --accent-2: #ff9494;
-  --accent-ink: #1a0d0d;
-  --accent-text: #ff9c9c;
-  --accent-soft: #35212a;
-  --warm: #f2a46c;
-  --warm-text: #f5b585;
-  --warm-soft: #3a2a20;
+  --bg: #1a191d;
+  --surface: #222126;
+  --surface-2: #2a292f;
+  --surface-glass: rgba(34, 33, 38, .86);
+  --border: #34333a;
+  --border-strong: #46454d;
+  --text: #ededf0;
+  --muted: #a9a8b2;
+  --accent: #c79bf2;
+  --accent-2: #d3b0f6;
+  --accent-ink: #1a1220;
+  --accent-text: #d2acf7;
+  --accent-soft: #33283f;
+  --warm: #d9a6f5;
+  --warm-text: #e0b6f8;
+  --warm-soft: #2f2738;
   --good: #8fd6ad;
   --bad: #f4a49a;
   --bad-soft: #472c2c;
-  --mark: #5b4a22;
-  --glow-1: rgba(255, 110, 110, .12);
-  --glow-2: rgba(255, 150, 90, .06);
-  --grid: rgba(255, 255, 255, .035);
-  --shadow-lg: 0 30px 70px -30px rgba(0, 0, 0, .8), 0 0 0 1px rgba(255, 255, 255, .03);
-  --shadow-btn: 0 8px 22px -10px rgba(255, 128, 128, .5), inset 0 1px 0 rgba(255, 255, 255, .3);
+  --mark: #3f2f52;
+  --glow-1: rgba(199, 155, 242, .10);
+  --shadow-md: 0 8px 24px -12px rgba(0, 0, 0, .6);
 }
 
 :root[data-theme="dark"] {
-  --bg: #09090b;
-  --surface: #121215;
-  --surface-2: #1b1b1f;
-  --surface-glass: rgba(18, 18, 21, .78);
-  --border: #26262b;
-  --border-strong: #36363d;
-  --text: #ededef;
-  --muted: #9d9da7;
-  --accent: #ff6363;
-  --accent-2: #ff7a7a;
-  --accent-ink: #160a0a;
-  --accent-text: #ff8a8a;
-  --accent-soft: #2a1416;
-  --warm: #ff9a5c;
-  --warm-text: #ffb07f;
-  --warm-soft: #2e1d14;
+  --bg: #0b0b0c;
+  --surface: #131315;
+  --surface-2: #1b1b1e;
+  --surface-glass: rgba(19, 19, 21, .86);
+  --border: #26262a;
+  --border-strong: #37373c;
+  --text: #f2f2f3;
+  --muted: #a1a1aa;
+  --accent: #b98af0;
+  --accent-2: #c8a2f4;
+  --accent-ink: #140d1c;
+  --accent-text: #c9a6f6;
+  --accent-soft: #24192f;
+  --warm: #d7a3f5;
+  --warm-text: #ddb3f7;
+  --warm-soft: #231a2c;
   --good: #86d6aa;
   --bad: #ff9a90;
   --bad-soft: #3b2224;
-  --mark: #4b4220;
-  --glow-1: rgba(255, 99, 99, .20);
-  --glow-2: rgba(255, 140, 90, .08);
-  --grid: rgba(255, 255, 255, .04);
-  --shadow-lg: 0 40px 90px -30px rgba(0, 0, 0, .9), 0 0 0 1px rgba(255, 255, 255, .04), 0 0 90px -30px rgba(255, 99, 99, .22);
-  --shadow-btn: 0 10px 26px -10px rgba(255, 99, 99, .6), inset 0 1px 0 rgba(255, 255, 255, .3);
+  --mark: #352548;
+  --glow-1: rgba(185, 138, 240, .09);
+  --shadow-md: 0 8px 24px -12px rgba(0, 0, 0, .8);
 }
 
-/* the glow and a faint grid that fades out under the title (decorative) */
-body::before {
-  background:
-    radial-gradient(720px 300px at 50% -90px, var(--glow-1), transparent 70%),
-    radial-gradient(420px 260px at 92% 0, var(--glow-2), transparent 70%);
-}
-body::after {
-  content: ""; position: fixed; inset: 0 0 auto 0; height: 560px; z-index: -1; pointer-events: none;
-  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 44px 44px; background-position: center top;
-  -webkit-mask-image: linear-gradient(to bottom, #000 20%, transparent);
-          mask-image: linear-gradient(to bottom, #000 20%, transparent);
-}
+body { font-family: var(--font); letter-spacing: -.006em; }
 
-/* type: monospace labels, a tight bold title */
-.eyebrow, .field-label, .field-label.big, .examples-l, .meter, .live, .how-n, kbd { font-family: var(--mono); }
-.eyebrow { text-transform: uppercase; letter-spacing: .06em; font-size: 12px; border-radius: var(--r-sm); }
-.field-label, .field-label.big { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
-.intro h1 { font-weight: 700; letter-spacing: -.045em; }
-.how h2 { letter-spacing: -.03em; }
+/* one faint lavender wash at the very top, nothing else behind the page (decorative) */
+body::before { height: 520px; background: radial-gradient(900px 360px at 50% -200px, var(--glow-1), transparent 70%); }
+body::after { content: none; }
 
-/* the tool window: crisp edges, the top hairline in the accent */
-.tool-card { border-color: var(--border-strong); }
-.tool-card::before { background: linear-gradient(90deg, transparent, var(--accent), var(--warm), transparent); opacity: .7; }
+/* top bar: a flat strip with a hairline, like an app header */
+.topbar { padding: env(safe-area-inset-top, 0px) 0 0; background: var(--surface-glass); border-bottom: 1px solid var(--border);
+  backdrop-filter: saturate(160%) blur(12px); -webkit-backdrop-filter: saturate(160%) blur(12px); }
+.topbar-in { background: none; border: 0; box-shadow: none; border-radius: 0; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 6px var(--s3); }
+.brand { font-weight: 600; }
+.nav-link, .nav-search { border-radius: var(--r-md); }
+.nav-search { background: var(--surface-2); border-color: transparent; }
+kbd { border-radius: 5px; background: var(--surface); border: 1px solid var(--border); box-shadow: none; font-family: var(--font); }
+.theme-switch { background: var(--surface-2); border-color: transparent; border-radius: 999px; }
+.theme-switch button { border-radius: 999px; }
+.theme-switch button[aria-pressed="true"] { background: var(--surface); box-shadow: 0 0 0 1px var(--border); color: var(--accent-text); }
 
-/* the search line: borderless, like a launcher's query field, underlined when focused */
-:is(input, textarea).input-big {
-  background-color: transparent; border-width: 0 0 1px; border-radius: 0; border-color: var(--border-strong);
-  padding-left: 34px; background-position: 2px 50%; font-size: 20px; font-weight: 500;
-}
-:is(input, textarea).input-big:hover { border-color: var(--muted); }
-:is(input, textarea).input-big:focus { background-color: transparent; box-shadow: 0 1px 0 var(--accent); border-color: var(--accent); }
-textarea.input-big { border-width: 1px; border-radius: var(--r-md); padding-left: 14px; }
+/* the intro: a left-aligned app heading with Fred beside it */
+.intro { flex-direction: row; align-items: flex-end; text-align: left; }
+.helper { order: 2; flex-direction: row; align-items: flex-end; }
+.bubble { border-radius: 12px 12px 4px 12px; box-shadow: var(--shadow-md); border-color: var(--border); }
+.eyebrow { background: var(--surface); border: 1px solid var(--border); color: var(--muted); font-family: var(--font); text-transform: none; letter-spacing: 0; font-weight: 500; }
+.eyebrow::before { background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.intro h1 { font-family: var(--font); font-size: 40px; font-weight: 600; letter-spacing: -.03em; line-height: 1.1; }
+.lede { color: var(--muted); margin-inline: 0; }
+.fred { width: 84px; height: 120px; }
+.fred img { height: 104px; bottom: 10px; }
+.fred img.clip { height: 110px; bottom: 7px; }
+.fred::before { width: 56px; height: 10px; margin-left: -28px; }
 
-/* network tabs and chips: square-ish and compact */
-.pills, .seg { border-radius: var(--r-md); }
-.pill, .seg button { border-radius: var(--r-sm); }
-.chip, .example { border-radius: var(--r-sm); }
-.example { font-family: var(--mono); font-size: 13px; }
+/* the tool: a flat white card with a hairline border */
+.tool-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-xl); box-shadow: none; }
+.tool-card::before { display: none; }
+.field-label, .field-label.big { font-family: var(--font); font-size: var(--fs-sm); font-weight: 500; color: var(--text); text-transform: none; letter-spacing: 0; }
+.examples-l, .meter, .live, .how-n { font-family: var(--font); }
+.hint { color: var(--muted); }
 
-/* the result: a code panel with an accent edge */
-.out { border-left: 2px solid var(--accent); border-radius: var(--r-md); }
+/* fields: white with a hairline; the big search box is a large rounded composer */
+input[type="text"], input:not([type]), select, textarea { background-color: var(--surface); border-color: var(--border); border-radius: var(--r-md); box-shadow: none; }
+input:hover, select:hover, textarea:hover { border-color: var(--border-strong); }
+input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: var(--ring); }
+:is(input, textarea).input-big { border: 1px solid var(--border-strong); border-radius: 16px; background-color: var(--surface);
+  min-height: 60px; font-size: 17px; font-weight: 400; padding-left: 48px; background-position: 18px 50%; }
+:is(input, textarea).input-big:focus { border-color: var(--accent); box-shadow: var(--ring); }
+textarea.input-big { border-radius: 16px; padding-left: 16px; }
 
-/* the action bar, with a keyboard hint on the right like a launcher's footer */
-.actions { border-radius: var(--r-md); }
-.btn { border-radius: var(--r-md); }
-@media (min-width: 641px) {
-  .actions-main { align-items: center; }
-  .actions-main::after {
-    content: "Commands  ⌘K · Ctrl K"; margin-left: auto; padding: 0 6px;
-    font: 500 12px var(--mono); color: var(--muted); white-space: pre;
-  }
-}
+/* switchers: a grey track with a white pill for the chosen option */
+.pills, .seg { background: var(--surface-2); border: 0; border-radius: 999px; padding: 3px; }
+.pill, .seg button { border-radius: 999px; min-height: 36px; font-weight: 400; }
+.pill[aria-pressed="true"], .seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); font-weight: 500; box-shadow: 0 0 0 1px var(--border); }
 
-/* step numbers as small keycaps */
-.how-n { border-radius: 7px; }
+/* chips: soft violet tags; examples: quiet buttons with a small violet icon */
+.chip { border-radius: 999px; border-color: var(--border); }
+.chip:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); color: var(--accent-text); }
+.chip.add { background: var(--accent-soft); color: var(--accent-text); border-color: transparent; font-weight: 500; }
+.example { border-radius: var(--r-md); font-family: var(--font); font-size: var(--fs-sm); background: var(--surface); }
+.example::before { background: var(--accent); }
+.example:hover { transform: none; box-shadow: none; background: var(--surface-2); }
 
-/* a smaller Fred on phones, so the title and the tool come up sooner */
+/* the search string: a light code panel */
+.out { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: none; }
+
+/* buttons: small radius; the main action is solid violet */
+.btn { border-radius: var(--r-md); box-shadow: none; font-weight: 500; }
+.btn:hover { transform: none; background: var(--surface-2); }
+.btn:active { transform: scale(.98); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; box-shadow: none; filter: none; }
+.btn.primary:hover { background: var(--accent-2); box-shadow: none; filter: none; }
+.btn.primary::after { content: none; }
+.btn.primary[data-pulse] { animation: none; }
+.btn.big { border-radius: 10px; }
+
+/* the action bar sits flat on the card */
+.actions { background: none; border: 0; padding: 0; margin: 0; border-radius: 0; }
+.actions-main::after { content: none; }
+
+/* cards: hairlines, no lift */
+.card, .opcard, .saved { border-radius: var(--r-lg); box-shadow: none; }
+.card:hover { transform: none; box-shadow: none; border-color: var(--border-strong); }
+
+/* how it works: plain white cards with a soft violet number tile */
+.how h2 { font-family: var(--font); font-weight: 600; letter-spacing: -.02em; }
+.how-steps li { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: none; }
+.how-steps li:hover { transform: none; box-shadow: none; border-color: var(--border-strong); }
+.how-n { border-radius: 8px; background: var(--accent-soft); color: var(--accent-text); box-shadow: none; }
+
+/* the command palette matches */
+.pk-box { border-radius: 14px; }
+
 @media (max-width: 640px) {
+  .intro h1 { font-size: 30px; }
+  .helper .bubble { display: none; }
   .fred { width: 60px; height: 88px; }
   .fred img { height: 76px; bottom: 8px; }
   .fred img.clip { height: 80px; bottom: 6px; }
   .fred::before { width: 40px; height: 8px; margin-left: -20px; }
-}
-
-/* a smaller Fred on desktop too, so the title leads */
-@media (min-width: 641px) {
-  .fred { width: 84px; height: 120px; }
-  .fred img { height: 104px; bottom: 10px; }
-  .fred img.clip { height: 110px; bottom: 7px; }
-  .fred::before { width: 56px; height: 10px; margin-left: -28px; }
+  .tool-card { border-radius: 14px; }
+  /* phones keep the sticky action bar from ui.css, as a strip with a hairline */
+  .actions { background: var(--surface-glass); border-top: 1px solid var(--border); padding: 10px var(--s3) calc(10px + env(safe-area-inset-bottom, 0px)); margin: 0 calc(-1 * var(--s3)) calc(-1 * var(--s3)); }
 }
