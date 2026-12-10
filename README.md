@@ -1,10 +1,14 @@
 # X-Ray Finder
 
+[![GitHub stars](https://img.shields.io/github/stars/shekhawatm/xray-finder?style=social)](https://github.com/shekhawatm/xray-finder/stargazers)
+
 Find the people others miss.
 
 One precise Google X-ray search for LinkedIn, GitHub, Dribbble and 13 more networks. Free, no sign-in, and nothing leaves your browser.
 
 **[Open X-Ray Finder →](https://xray-finder.vercel.app)**
+
+⭐ If it saves you time, [star the repo](https://github.com/shekhawatm/xray-finder) so other recruiters can find it too.
 
 ## What you can do
 
