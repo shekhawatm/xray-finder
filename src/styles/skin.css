@@ -209,7 +209,59 @@ input.input-big:focus { box-shadow: var(--ring), 0 12px 32px -20px rgba(10, 10, 
 .scard-ic { display: inline-grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 8px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--border); }
 .scard-ic .brand-ic { width: 16px; height: 16px; }
 
+/* ---------- calm layer: fewer boxes, one chip style, one dark button per screen ----------
+   The input is the hero; labels whisper; everything under the tool is plain rows split by hairlines. */
+
+/* the tool sits on one soft sheet: a faint ring and a long, low shadow instead of a drawn border */
+.tool-card { border-color: transparent; padding: 28px;
+  box-shadow: 0 0 0 1px rgba(41, 40, 39, .06), 0 1px 2px rgba(41, 40, 39, .04), 0 28px 64px -40px rgba(41, 40, 39, .3); }
+:root[data-theme="dim"] .tool-card, :root[data-theme="dark"] .tool-card { border-color: var(--border); box-shadow: none; }
+
+/* labels and hints step back so the search box leads */
+.field-label, .field-label.big { color: var(--muted); font-size: 13px; }
+.hint, .examples-l { font-size: 13px; }
+
+/* one chip style for suggestions and examples: hairline pills, no fills, no sparkles */
+.chip.add { background: transparent; border-color: var(--border); color: var(--text); font-weight: 400; }
+.chip.add:hover { background: var(--surface-2); border-color: var(--border-strong); color: var(--text); }
+.example { border-radius: 999px; min-height: 34px; padding: 0 12px; gap: 6px; }
+.example::before { width: 12px; height: 12px; background: var(--muted); opacity: .55; -webkit-mask-size: 11px; mask-size: 11px; }
+.example:hover { background: var(--surface-2); border-color: var(--border-strong); }
+
+/* the search string: a tinted panel with no outline */
+.out { border-color: transparent; }
+
+/* secondary buttons: white with a hairline, so the one dark button stands alone */
+.btn:not(.primary) { background: var(--surface); border-color: var(--border); }
+.btn:not(.primary):hover { background: var(--surface-2); border-color: var(--border-strong); }
+
+/* under the tool: a single list of rows split by hairlines, not a stack of boxes */
+.below { gap: 0; }
+.below > .card { background: transparent; border: 0; border-top: 1px solid var(--border); border-radius: 0; padding: 18px 2px; }
+.below > .card:last-of-type { border-bottom: 1px solid var(--border); }
+.below > .card:hover { border-color: var(--border); }
+.below > :not(.card) { margin-top: var(--s3); }
+
+/* how it works and what's included: plain text columns with small numbers and ticks */
+.how h2 { font-size: 22px; }
+.how-steps li { background: none; border: 0; border-radius: 0; padding: 0; gap: 4px; }
+.how-steps li:hover { border-color: transparent; }
+.how-n { width: auto; height: auto; background: none; color: var(--accent-text); font: 500 13px/1 var(--font); font-variant-numeric: tabular-nums; justify-content: start; }
+.feats { gap: 4px var(--s4); }
+.feats li { border-top: 0; padding: 6px 0 6px 24px; }
+.feats li::before { background: none; width: 16px; top: 7px; }
+
+/* Boolean Stringer's string pack: one list of strings split by hairlines, with soft secondary actions */
+.scards { gap: 0; }
+.scard { background: transparent; border: 0; border-top: 1px solid var(--border); border-radius: 0; padding: 20px 0; }
+.scard.best { border-color: var(--border); }
+.scard:hover { transform: none; box-shadow: none; }
+.scard .btn.primary { background: var(--accent-soft); color: var(--accent-text); box-shadow: none; }
+.scard .btn.primary:hover { background: var(--mark); box-shadow: none; }
+.badge { min-height: 20px; padding: 0 7px; }
+
 @media (max-width: 640px) {
+  .tool-card { padding: var(--s3); }
   .intro h1 { font-size: 30px; }
   .helper .bubble { display: none; }
   .fred { width: 60px; height: 88px; }
