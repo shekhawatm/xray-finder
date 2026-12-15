@@ -325,3 +325,34 @@ input.input-big:focus { box-shadow: var(--ring), 0 12px 32px -20px rgba(10, 10, 
   .stats span { font-size: 12px; }
   .how h2#howH { font-size: 26px; }
 }
+
+/* ---------- one-click role library ----------
+   Function tabs as quiet text pills, the roles as the accent example pills, then the networks to try. */
+.rolelib { display: flex; flex-direction: column; gap: 10px; }
+.rolelib-n { display: inline-grid; place-items: center; min-width: 22px; height: 18px; padding: 0 6px; margin-left: 4px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font-size: 11px; font-weight: 600; }
+.rolelib-groups { display: flex; flex-wrap: wrap; gap: 4px; }
+.rolelib-g { border: 0; background: transparent; color: var(--muted); font: 500 13px/1 var(--font); padding: 8px 10px; border-radius: 999px; cursor: pointer; }
+.rolelib-g:hover { color: var(--text); background: var(--surface-2); }
+.rolelib-g[aria-selected="true"] { color: var(--text); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--border); }
+.rolelib-roles { display: flex; flex-wrap: wrap; gap: 6px; }
+.rolelib-best { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.rolelib-best .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; }
+.rolelib-best .chip[aria-pressed="true"] { border-color: var(--accent); color: var(--accent-text); }
+
+/* ---------- GitHub's own search and the profile checklist ---------- */
+.gh-panel .hint { margin: 10px 0; }
+.gh-q { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.gh-q code { flex: 1; min-width: 0; overflow-wrap: anywhere; font: 13px/1.5 var(--mono, ui-monospace, monospace); background: var(--surface-2); border-radius: 10px; padding: 10px 12px; }
+.gh-q .btn { flex: none; }
+.gh-h { font-size: 14px; font-weight: 600; margin: 18px 0 6px; }
+.gh-check { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; color: var(--muted); }
+.gh-check li { position: relative; padding-left: 24px; }
+.gh-check li::before { position: absolute; left: 0; top: 0; width: 18px; text-align: center; font-weight: 700; }
+.gh-check .ok::before { content: "✓"; color: var(--good); }
+.gh-check .no::before { content: "✕"; color: var(--bad); }
+.gh-check .meh::before { content: "i"; color: var(--accent-text); font-style: italic; }
+@media (max-width: 640px) {
+  .rolelib-groups, .rolelib-roles { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * var(--s3)); padding: 2px var(--s3); scrollbar-width: none; }
+  .rolelib-groups > *, .rolelib-roles > * { flex: none; }
+  .gh-q { flex-direction: column; align-items: stretch; }
+}
