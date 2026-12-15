@@ -5,6 +5,7 @@ import { Brand } from '../shared/brands';
 import { ICONS } from '../shared/icons';
 import { NET, NET_KEYS, ROLES, type NetKey } from './data';
 import { EXAMPLES } from './examples';
+import { LIBRARY_COUNT, ROLE_LIBRARY, type LibraryRole } from './library';
 
 /** Always visible. When another network is picked it takes the third slot, so there are never more than three. */
 const POPULAR: NetKey[] = ['linkedin', 'github', 'dribbble'];
@@ -56,6 +57,43 @@ export function Examples({ onPick }: { onPick: (i: number) => void }) {
       {EXAMPLES.map((e, i) => (
         <button key={e.label} type="button" className="example" onClick={() => onPick(i)}>{e.label}</button>
       ))}
+    </div>
+  );
+}
+
+interface LibraryProps {
+  /** The role last loaded, if any. */
+  active: LibraryRole | null;
+  net: NetKey;
+  onPick: (r: LibraryRole) => void;
+  onNet: (k: NetKey) => void;
+}
+
+/** One-click roles for every function, grouped; after a pick, the networks where that work shows. */
+export function RoleLibrary({ active, net, onPick, onNet }: LibraryProps) {
+  const [group, setGroup] = useState(ROLE_LIBRARY[0].id);
+  const g = ROLE_LIBRARY.find((x) => x.id === group) ?? ROLE_LIBRARY[0];
+  return (
+    <div className="rolelib">
+      <span className="field-label" id="libL">One-click roles <span className="rolelib-n">{LIBRARY_COUNT}</span></span>
+      <div className="rolelib-groups" role="tablist" aria-labelledby="libL">
+        {ROLE_LIBRARY.map((x) => (
+          <button key={x.id} type="button" role="tab" aria-selected={x.id === g.id} className="rolelib-g" onClick={() => setGroup(x.id)}>{x.label}</button>
+        ))}
+      </div>
+      <div className="rolelib-roles" role="tabpanel">
+        {g.roles.map((r) => (
+          <button key={r.name} type="button" className="example" aria-pressed={active?.name === r.name} onClick={() => onPick(r)}>{r.name}</button>
+        ))}
+      </div>
+      {active && (
+        <p className="rolelib-best">
+          <span>Best for {active.name}:</span>
+          {active.nets.map((k) => (
+            <button key={k} type="button" className="chip" aria-pressed={k === net} onClick={() => onNet(k)}><Brand k={k} />{NET[k].label}</button>
+          ))}
+        </p>
+      )}
     </div>
   );
 }

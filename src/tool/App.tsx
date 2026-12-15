@@ -10,11 +10,12 @@ import { jumpTo, store } from '../shared/util';
 import { isNetKey, NET, NET_KEYS, OPS, ROLES, type NetKey, type Network } from './data';
 import { restartClass, shown } from './dom';
 import { Helper } from './Helper';
-import { ExplainPanel, StepsPanel } from './InfoPanels';
+import { ExplainPanel, GithubPanel, StepsPanel } from './InfoPanels';
 import { AdvancedFields, JdPanel, MainInput, RawPanel } from './Inputs';
 import { Operators } from './Operators';
 import { ActionBar, ResultPanel } from './OutputPanel';
-import { Examples, NetworkPicker, QuickStart } from './Pickers';
+import { Examples, NetworkPicker, QuickStart, RoleLibrary } from './Pickers';
+import { ROLE_LIBRARY, type LibraryRole } from './library';
 import { EXAMPLES } from './examples';
 import {
   addRecruiterTerms, appendTerm, build, currentString, DEFAULT_FORM, EMPTY_FORM, exampleRaw, insertText, jdToast,
@@ -48,6 +49,7 @@ export function App() {
   const [opCard, setOpCard] = useState<number | null>(null);
   const [toastMsg, setToastMsg] = useState('');
   const [liveText, setLiveText] = useState('Live');
+  const [libRole, setLibRole] = useState<LibraryRole | null>(null);
   const [renders, setRenders] = useState(0); // bumped where the original re-rendered without a state change
 
   const savedItems = useSavedFor<SavedXray>('xray');
@@ -147,7 +149,7 @@ export function App() {
     setRaw(v);
   };
 
-  const pickNet = (k: NetKey, el: HTMLButtonElement) => {
+  const pickNet = (k: NetKey, el?: HTMLButtonElement) => {
     setNet(k);
     store.set(K_NET, k);
     setRenders((r) => r + 1);
@@ -156,9 +158,19 @@ export function App() {
     void el;
   };
 
+  /** A role from the one-click library: titles, skills and exclusions; the location stays. */
+  const pickLib = (r: LibraryRole) => {
+    setForm((f) => ({ ...f, title: r.title, inc: r.inc, exc: r.exc }));
+    if (mode === 'raw') setModeState('builder');
+    setLibRole(r);
+    const best = r.nets[0];
+    h.say(best === net ? r.name + ' loaded. ' + NET[best].label + ' is the best place to start.' : r.name + ' loaded. Try ' + NET[best].label + ' first for this role.', 'bounce', 'arms');
+  };
+
   const pickRole = (name: string) => {
     const v = ROLES[name];
     setForm((f) => ({ ...f, title: v.title, inc: v.inc, exc: v.exc }));
+    setLibRole(null);
     if (mode === 'raw') setModeState('builder');
     h.say(name + ' loaded. Add a location under Advanced options.', 'bounce', 'arms');
   };
@@ -212,6 +224,7 @@ export function App() {
 
   const load = (s: SavedItem) => {
     const k = isNetKey(s.net) ? s.net : 'linkedin';
+    setLibRole(null);
     setNet(k);
     store.set(K_NET, k);
     if (s.raw) {
@@ -262,6 +275,7 @@ export function App() {
   const pickExample = (i: number) => {
     const e = EXAMPLES[i];
     setForm((f) => ({ ...f, ...e.v, emp: '', edu: '', noin: false }));
+    setLibRole(null);
     if (mode === 'raw') setModeState('builder');
     h.say('Example loaded. Copy it, or change the role.', 'bounce', 'heart');
   };
@@ -281,6 +295,7 @@ export function App() {
       const el = tabRefs.current.get(k);
       if (el) c.push({ group: 'Networks', label: 'Search ' + textOf(el), run: () => { el.click(); jumpTo(tabRefs.current.get(k)); } });
     });
+    ROLE_LIBRARY.forEach((g) => g.roles.forEach((r) => c.push({ group: 'One-click roles', label: r.name + ' (' + g.label + ')', run: () => { pickLib(r); jumpTo(titleRef.current); } })));
     EXAMPLES.forEach((e, i) => c.push({ group: 'Examples', label: e.label, run: () => { pickExample(i); jumpTo(titleRef.current); } }));
     Object.keys(ROLES).forEach((r) => {
       const el = roleRefs.current.get(r);
@@ -339,6 +354,7 @@ export function App() {
           />
         )}
         {!isRaw && <Examples onPick={pickExample} />}
+        {!isRaw && <RoleLibrary active={libRole} net={net} onPick={pickLib} onNet={(k) => pickNet(k)} />}
 
         <ResultPanel str={str} prev={prev} raw={isRaw} words={w} liveText={liveText} note={note} refs={{ out: outRef, live: liveRef }} />
 
@@ -386,6 +402,7 @@ export function App() {
 
       <div className="below">
         <ExplainPanel str={str} />
+        {net === 'github' && !isRaw && <GithubPanel form={form} />}
         <SavedPanel items={savedItems} saveRef={saveRef} onSave={save} onLoad={load} onDelete={del} />
         <StepsPanel n={n} />
         <p className="fine">Results are public pages that search engines have indexed. Google reads only the first 32 words of a search, so long ones can lose their last “leave out” words. Skim page one, then tighten.</p>
