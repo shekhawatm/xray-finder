@@ -12,8 +12,14 @@ export const site: SiteConfig = {
     hero: {
       eyebrow: "Free · No sign-in",
       title: "Find the people others miss.",
-      sub: "Precise Google X-ray searches for LinkedIn, GitHub and 14 more networks."
+      sub: "Precise Google X-ray searches for LinkedIn, GitHub and 14 more networks.",
+      mark: "others miss"
     },
+    stats: [
+      ["16", "Networks to search"],
+      ["32", "Word limit, checked live"],
+      ["0", "Sign-ups or tracking"]
+    ],
     howTitle: "Three steps. Zero guesswork.",
     howSub: "Pick a network, describe the person, open the search.",
     steps: [
