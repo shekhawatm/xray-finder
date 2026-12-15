@@ -6,7 +6,10 @@ export type FeatureIcon = 'globe' | 'layers' | 'spark' | 'doc' | 'gauge' | 'book
 
 export interface LandingConfig {
   appName: string;
-  hero: { eyebrow: string; title: string; sub: string };
+  /** mark: the words in the title to highlight. */
+  hero: { eyebrow: string; title: string; sub: string; mark?: string };
+  /** Three short facts under the headline: [value, label]. */
+  stats?: [value: string, label: string][];
   howTitle: string;
   howSub?: string;
   steps: [title: string, text: string][];

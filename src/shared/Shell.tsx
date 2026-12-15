@@ -18,6 +18,13 @@ interface ShellProps {
   children: ReactNode;
 }
 
+/** The headline with its highlighted words wrapped in a span. */
+function marked(title: string, mark?: string): ReactNode {
+  const i = mark ? title.indexOf(mark) : -1;
+  if (!mark || i < 0) return title;
+  return <>{title.slice(0, i)}<span className="hl">{mark}</span>{title.slice(i + mark.length)}</>;
+}
+
 const NEXT: Record<string, string> = { light: 'dim', dim: 'dark', dark: 'light' };
 
 export function Shell({ site, helper, heroExtra, children }: ShellProps) {
@@ -48,11 +55,18 @@ export function Shell({ site, helper, heroExtra, children }: ShellProps) {
         <section className="intro" aria-labelledby="appTitle">
           {helper}
           <div className="intro-text">
-            <p className="eyebrow">{L.hero.eyebrow}</p>
-            <h1 id="appTitle">{L.appName}</h1>
+            <p className="eyebrow"><b>{L.appName}</b> · {L.hero.eyebrow}</p>
+            <h1 id="appTitle">{marked(L.hero.title, L.hero.mark)}</h1>
             <p className="lede">{L.hero.sub}</p>
             {heroExtra}
           </div>
+          {L.stats && (
+            <ul className="stats">
+              {L.stats.map(([v, l]) => (
+                <li key={l}><b>{v}</b><span>{l}</span></li>
+              ))}
+            </ul>
+          )}
         </section>
 
         <section className="tool" id="app" aria-label={L.appName}>
@@ -60,7 +74,9 @@ export function Shell({ site, helper, heroExtra, children }: ShellProps) {
         </section>
 
         <section className="how" id="how" aria-labelledby="howH">
-          <h2 id="howH">How it works</h2>
+          <p className="eyebrow how-eye">How it works</p>
+          <h2 id="howH">{L.howTitle}</h2>
+          {L.howSub && <p className="how-sub">{L.howSub}</p>}
           <ol className="how-steps">
             {L.steps.map(([t, d], i) => (
               <li key={t}>
