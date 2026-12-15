@@ -273,3 +273,55 @@ input.input-big:focus { box-shadow: var(--ring), 0 12px 32px -20px rgba(10, 10, 
   /* phones keep the sticky action bar from ui.css, as a strip with a hairline */
   .actions { background: var(--surface-glass); border-top: 1px solid var(--border); padding: 10px var(--s3) calc(10px + env(safe-area-inset-bottom, 0px)); margin: 0 calc(-1 * var(--s3)) calc(-1 * var(--s3)); }
 }
+
+/* ---------- headline layer: a centred, confident opening ----------
+   One bold headline with a highlighted phrase, three quick facts, bold one-click examples,
+   a dashed "your search appears here" box, and numbered step cards. */
+.intro { flex-direction: column; align-items: center; text-align: center; gap: 0; margin-bottom: var(--s5); }
+.intro .helper { order: -1; flex-direction: row-reverse; align-items: center; gap: 10px; }
+.intro .bubble { border-radius: 12px 12px 12px 4px; text-align: left; }
+.intro-text { display: flex; flex-direction: column; align-items: center; padding-bottom: 0; }
+.eyebrow b { color: var(--text); font-weight: 600; }
+.intro h1 { font-size: 54px; font-weight: 700; letter-spacing: -.04em; line-height: 1.06; margin-top: 18px; max-width: 13em; text-wrap: balance; }
+.hl { color: var(--accent-text); background: linear-gradient(transparent 78%, var(--accent-soft) 78%, var(--accent-soft) 94%, transparent 94%); padding: 0 .04em; }
+.lede { margin: 14px auto 0; max-width: 30em; font-size: 18px; }
+.stats { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 168px)); gap: 14px; justify-content: center; }
+.stats li { display: flex; flex-direction: column; gap: 2px; padding: 16px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
+.stats b { font-size: 28px; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; color: var(--accent-text); font-variant-numeric: tabular-nums; }
+.stats span { font-size: 13px; color: var(--muted); }
+
+/* one-click examples: bold accent pills with an arrow, so they read as instant searches */
+.example { border: 1.5px solid color-mix(in srgb, var(--accent) 38%, var(--border)); color: var(--accent-text); font-weight: 500; background: var(--surface); }
+.example::before { display: none; }
+.example::after { content: "→"; font-weight: 500; opacity: .7; transition: transform var(--t-fast) var(--ease); }
+.example:hover { border-color: var(--accent); background: var(--accent-soft); }
+.example:hover::after { transform: translateX(2px); }
+.example[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+
+/* empty result: a dashed box that says where the search will appear */
+.empty { flex-direction: column; justify-content: center; text-align: center; gap: 8px; min-height: 150px; padding: 24px; border: 1.5px dashed var(--border-strong); border-radius: 16px; background: color-mix(in srgb, var(--surface-2) 50%, transparent); }
+.empty p { max-width: 26em; font-size: 14px; }
+
+/* how it works: a centred header and three numbered cards */
+.how { align-items: center; text-align: center; }
+.how-eye { margin: 0; }
+.how h2#howH { font-size: 32px; font-weight: 700; letter-spacing: -.03em; }
+.how-sub { color: var(--muted); margin-top: -4px; }
+.how-steps { width: 100%; margin-top: var(--s2); text-align: left; }
+.how-steps li { position: relative; flex-direction: column; gap: 6px; padding: 22px 18px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
+.how-steps li:hover { border-color: var(--border-strong); }
+.how-n { position: static; display: inline-grid; place-items: center; justify-content: center; text-align: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-text); font: 700 13px/1 var(--font); }
+.how .how-h2 { align-self: stretch; text-align: left; font-size: 22px; font-weight: 600; }
+.feats { width: 100%; text-align: left; }
+
+@media (max-width: 640px) {
+  .intro { margin-bottom: var(--s3); }
+  .intro h1 { font-size: 34px; margin-top: 12px; }
+  .lede { font-size: 16px; }
+  .intro .helper .bubble { display: none; }
+  .stats { gap: 8px; margin-top: 18px; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+  .stats li { padding: 12px 8px; }
+  .stats b { font-size: 20px; }
+  .stats span { font-size: 12px; }
+  .how h2#howH { font-size: 26px; }
+}
