@@ -13,6 +13,8 @@ export interface LibraryRole {
   inc: string;
   exc: string;
   nets: LibNet[];
+  /** The kind of role, where the title alone would be read wrongly (a solutions engineer sells). */
+  fam?: 'eng' | 'data' | 'design' | 'gtm' | 'people';
 }
 
 export interface RoleGroup {
@@ -49,7 +51,7 @@ export const ROLE_LIBRARY: RoleGroup[] = [
   {
     id: 'design', label: 'Design', roles: [
       { name: 'Product designer', title: 'Product Designer, UX Designer, UI/UX Designer', inc: 'Figma, design systems', exc: STD + ', graphic designer', nets: ['dribbble', 'linkedin', 'figma', 'behance'] },
-      { name: 'UX researcher', title: 'UX Researcher, User Researcher, Design Researcher', inc: 'usability testing | user interviews', exc: STD, nets: ['linkedin', 'medium'] },
+      { name: 'UX researcher', title: 'UX Researcher, User Researcher, Design Researcher', inc: 'usability testing | user interviews', exc: STD, nets: ['linkedin', 'medium'], fam: 'design' },
       { name: 'Brand designer', title: 'Brand Designer, Visual Designer, Graphic Designer, Art Director', inc: 'brand identity', exc: STD, nets: ['behance', 'dribbble', 'instagram'] },
       { name: 'Motion designer', title: 'Motion Designer, Motion Graphics Designer, Animator', inc: 'After Effects | Lottie', exc: STD, nets: ['dribbble', 'behance', 'youtube'] },
     ],
@@ -71,9 +73,9 @@ export const ROLE_LIBRARY: RoleGroup[] = [
   {
     id: 'sales', label: 'Sales & success', roles: [
       { name: 'Account executive', title: 'Account Executive, Enterprise Account Executive, Mid-Market Account Executive', inc: 'SaaS, quota', exc: STD + ', retail', nets: ['linkedin'] },
-      { name: 'SDR / BDR', title: 'Sales Development Representative, Business Development Representative, SDR, BDR', inc: 'SaaS, outbound', exc: STD, nets: ['linkedin'] },
+      { name: 'SDR / BDR', title: 'Sales Development Representative, Business Development Representative, SDR, BDR', inc: 'SaaS, outbound', exc: STD, nets: ['linkedin'], fam: 'gtm' },
       { name: 'Customer success', title: 'Customer Success Manager, Account Manager, CSM', inc: 'SaaS, renewals | churn', exc: STD + ', call center', nets: ['linkedin'] },
-      { name: 'Solutions engineer', title: 'Solutions Engineer, Sales Engineer, Solutions Consultant, Pre-Sales Engineer', inc: 'SaaS, demos | API', exc: STD, nets: ['linkedin'] },
+      { name: 'Solutions engineer', title: 'Solutions Engineer, Sales Engineer, Solutions Consultant, Pre-Sales Engineer', inc: 'SaaS, demos | API', exc: STD, nets: ['linkedin'], fam: 'gtm' },
     ],
   },
   {
@@ -91,3 +93,13 @@ export const ROLE_LIBRARY: RoleGroup[] = [
 ];
 
 export const LIBRARY_COUNT = ROLE_LIBRARY.reduce((n, g) => n + g.roles.length, 0);
+
+/** The library role whose titles are exactly these, so the page knows which role is loaded. */
+export const findLibraryRole = (title: string): LibraryRole | null => {
+  const t = title.trim();
+  for (const g of ROLE_LIBRARY) for (const r of g.roles) if (r.title === t) return r;
+  return null;
+};
+
+export const groupOf = (r: LibraryRole | null): string =>
+  (r && ROLE_LIBRARY.find((g) => g.roles.includes(r))?.id) || ROLE_LIBRARY[0].id;
