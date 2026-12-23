@@ -1,11 +1,12 @@
 // Where to search (three popular networks, the rest behind "More networks"), the three examples that
 // fill the form, and the common-role presets that live under Advanced options.
-import { useState, type MutableRefObject } from 'react';
+import { useEffect, useState, type MutableRefObject } from 'react';
 import { Brand } from '../shared/brands';
 import { ICONS } from '../shared/icons';
+import { tabKeys } from '../shared/tabs';
 import { NET, NET_KEYS, ROLES, type NetKey } from './data';
 import { EXAMPLES } from './examples';
-import { LIBRARY_COUNT, ROLE_LIBRARY, type LibraryRole } from './library';
+import { groupOf, LIBRARY_COUNT, ROLE_LIBRARY, type LibraryRole } from './library';
 
 /** Always visible. When another network is picked it takes the third slot, so there are never more than three. */
 const POPULAR: NetKey[] = ['linkedin', 'github', 'dribbble'];
@@ -71,17 +72,19 @@ interface LibraryProps {
 
 /** One-click roles for every function, grouped; after a pick, the networks where that work shows. */
 export function RoleLibrary({ active, net, onPick, onNet }: LibraryProps) {
-  const [group, setGroup] = useState(ROLE_LIBRARY[0].id);
+  const [group, setGroup] = useState(groupOf(active));
+  // a role picked elsewhere (⌘K, a shared link) opens its own tab
+  useEffect(() => { if (active) setGroup(groupOf(active)); }, [active]);
   const g = ROLE_LIBRARY.find((x) => x.id === group) ?? ROLE_LIBRARY[0];
   return (
     <div className="rolelib">
       <span className="field-label" id="libL">One-click roles <span className="rolelib-n">{LIBRARY_COUNT}</span></span>
-      <div className="rolelib-groups" role="tablist" aria-labelledby="libL">
+      <div className="rolelib-groups" role="tablist" aria-labelledby="libL" onKeyDown={tabKeys}>
         {ROLE_LIBRARY.map((x) => (
-          <button key={x.id} type="button" role="tab" aria-selected={x.id === g.id} className="rolelib-g" onClick={() => setGroup(x.id)}>{x.label}</button>
+          <button key={x.id} type="button" role="tab" id={'lib-' + x.id} aria-selected={x.id === g.id} aria-controls="libPanel" tabIndex={x.id === g.id ? 0 : -1} className="rolelib-g" onClick={() => setGroup(x.id)}>{x.label}</button>
         ))}
       </div>
-      <div className="rolelib-roles" role="tabpanel">
+      <div className="rolelib-roles" role="tabpanel" id="libPanel" aria-labelledby={'lib-' + g.id}>
         {g.roles.map((r) => (
           <button key={r.name} type="button" className="example" aria-pressed={active?.name === r.name} onClick={() => onPick(r)}>{r.name}</button>
         ))}
