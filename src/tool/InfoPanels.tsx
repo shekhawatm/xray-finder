@@ -24,8 +24,10 @@ export function GithubPanel({ form }: { form: FormVals }) {
   return (
     <details className="card fold gh-panel">
       <summary className="card-title">Search GitHub with its own filters</summary>
-      <p className="hint">GitHub’s people search can filter by language, location and activity, which Google can’t.{!g.language && ' Add a language or tool such as Go, Python or React to filter by it.'}</p>
-      <div className="gh-q"><code>{g.users}</code><a className="btn sm" href={githubUrl(g.users, 'users')} target="_blank" rel="noopener noreferrer">Find people</a></div>
+      <p className="hint">GitHub’s people search can filter by language, location and activity, which Google can’t.{!g.languages.length && ' Add a language or tool such as Go, Python or React to filter by it.'}</p>
+      {g.users && (
+        <div className="gh-q"><code>{g.users}</code><a className="btn sm" href={githubUrl(g.users, 'users')} target="_blank" rel="noopener noreferrer">Find people</a></div>
+      )}
       {g.repos && (
         <div className="gh-q"><code>{g.repos}</code><a className="btn sm" href={githubUrl(g.repos, 'repositories')} target="_blank" rel="noopener noreferrer">Find active projects</a></div>
       )}
