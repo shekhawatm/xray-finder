@@ -2,6 +2,7 @@
 // fields under Advanced options, and the job-description reader.
 import { useState, type ChangeEvent, type RefObject } from 'react';
 import { COUNTRIES } from './data';
+import { CITIES } from './jd';
 import type { FormVals, TextFieldId } from './query';
 
 type TextProps = (id: TextFieldId) => {
@@ -47,6 +48,23 @@ export function MainInput({ form, suggestions, inputRef, onText, onFocusField, o
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+type LocationProps = Pick<MainProps, 'form' | 'onText' | 'onFocusField'>;
+
+/** Almost every search needs a place, so this sits in the main card. */
+export function LocationInput({ form, onText, onFocusField }: LocationProps) {
+  const text = textProps(form, onText, onFocusField);
+  return (
+    <div className="field loc-field">
+      <label className="field-label" htmlFor="loc">Location</label>
+      <input {...text('loc')} list="places" placeholder="e.g. Brazil, or Berlin | Munich" aria-describedby="locHint" enterKeyHint="done" />
+      <datalist id="places">
+        {[...COUNTRIES, ...CITIES].map((c) => <option key={c} value={c} />)}
+      </datalist>
+      <p className="hint" id="locHint">Optional. A city or country. Use | for any of several.</p>
     </div>
   );
 }
@@ -119,14 +137,6 @@ export function AdvancedFields({ form, li, disabled, refs, onText, onEdu, onNoin
             Pages with these words are skipped.{' '}
             <button className="link" type="button" id="addRec" onClick={onAddRecruiter}>Add recruiter words</button>
           </p>
-        </div>
-        <div className="field">
-          <label className="field-label" htmlFor="loc">Location</label>
-          <input {...text('loc')} list="places" placeholder="Brazil" aria-describedby="locHint" />
-          <datalist id="places">
-            {COUNTRIES.map((c) => <option key={c} value={c} />)}
-          </datalist>
-          <p className="hint" id="locHint">A city or country. Several? Brazil | Chile.</p>
         </div>
         {li && (
           <div className="field" id="liOnly">

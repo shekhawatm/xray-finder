@@ -4,6 +4,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { site } from '../config';
 import { useCommands } from '../shared/commands';
 import { useSaved, useSavedFor } from '../shared/savedSearches';
+import { clearShared, readShared, shareLink } from '../shared/share';
+import { SearchTools } from '../shared/SearchTools';
 import { Shell } from '../shared/Shell';
 import type { Command } from '../shared/types';
 import { jumpTo, store } from '../shared/util';
@@ -11,15 +13,17 @@ import { isNetKey, NET, NET_KEYS, OPS, ROLES, type NetKey, type Network } from '
 import { restartClass, shown } from './dom';
 import { Helper } from './Helper';
 import { ExplainPanel, GithubPanel, StepsPanel } from './InfoPanels';
-import { AdvancedFields, JdPanel, MainInput, RawPanel } from './Inputs';
+import { AdvancedFields, JdPanel, LocationInput, MainInput, RawPanel } from './Inputs';
 import { Operators } from './Operators';
 import { ActionBar, ResultPanel } from './OutputPanel';
 import { Examples, NetworkPicker, QuickStart, RoleLibrary } from './Pickers';
-import { ROLE_LIBRARY, type LibraryRole } from './library';
+import { githubPeople, githubUrl } from './github';
+import { readJd } from './jd';
+import { findLibraryRole, ROLE_LIBRARY, type LibraryRole } from './library';
 import { EXAMPLES } from './examples';
 import {
   addRecruiterTerms, appendTerm, build, currentString, DEFAULT_FORM, EMPTY_FORM, exampleRaw, insertText, jdToast,
-  mergeVals, parseJd, split, suggestions, tidy, words, type FormVals, type Mode, type TextFieldId,
+  mergeVals, split, suggestions, tidy, words, type FormVals, type Mode, type TextFieldId,
 } from './query';
 import { SavedPanel, type SavedItem, type SavedXray } from './SavedPanel';
 import { useHelper } from './useHelper';
@@ -36,20 +40,39 @@ const readNet = (): NetKey => {
 const readOps = (): boolean => {
   try { return localStorage.getItem(K_OPS) === '1'; } catch { return false; }
 };
+/** Titles, skills and exclusions exactly as a preset, an example or the first visit filled them: nothing of the person's to lose. */
+const untouched = (f: FormVals): boolean =>
+  [DEFAULT_FORM, ...Object.values(ROLES), ...ROLE_LIBRARY.flatMap((g) => g.roles), ...EXAMPLES.map((e) => e.v)]
+    .some((p) => p.title === f.title && p.inc === f.inc && p.exc === f.exc);
+/** What the page opens with: a shared link if there is one, else the search from last time. */
+function boot(): { net: NetKey; form: FormVals; raw: string; replaced: FormVals | null } {
+  const last = mergeVals(EMPTY_FORM, store.get<unknown>(K_FORM, DEFAULT_FORM));
+  const s = readShared(location.hash);
+  if (!s) return { net: readNet(), form: last, raw: '', replaced: null };
+  return {
+    net: isNetKey(s.net) ? s.net : 'linkedin',
+    form: s.raw ? last : mergeVals(EMPTY_FORM, { ...s, noin: s.noin === '1' }),
+    raw: s.raw ?? '',
+    replaced: !s.raw && store.get<unknown>(K_FORM, null) ? last : null,
+  };
+}
 const textOf = (el: HTMLElement) => (el.textContent || '').replace(/\s+/g, ' ').trim();
 
 export function App() {
-  const [net, setNet] = useState<NetKey>(readNet);
+  const [init] = useState(boot);
+  const [net, setNet] = useState<NetKey>(init.net);
   const n: Network = NET[net];
   const h = useHelper(net);
-  const [mode, setModeState] = useState<Mode>('builder');
-  const [form, setForm] = useState<FormVals>(() => mergeVals(EMPTY_FORM, store.get<unknown>(K_FORM, DEFAULT_FORM)));
-  const [raw, setRaw] = useState('');
+  const [mode, setModeState] = useState<Mode>(init.raw ? 'raw' : 'builder');
+  const [form, setForm] = useState<FormVals>(init.form);
+  const [raw, setRaw] = useState(init.raw);
+  /** The form as it was before a preset or shared link replaced it. */
+  const [undoForm, setUndoForm] = useState<FormVals | null>(init.replaced);
   const [opsOpen, setOpsOpen] = useState(readOps);
   const [opCard, setOpCard] = useState<number | null>(null);
   const [toastMsg, setToastMsg] = useState('');
   const [liveText, setLiveText] = useState('Live');
-  const [libRole, setLibRole] = useState<LibraryRole | null>(null);
+  const libRole = findLibraryRole(form.title);
   const [renders, setRenders] = useState(0); // bumped where the original re-rendered without a state change
 
   const savedItems = useSavedFor<SavedXray>('xray');
@@ -109,6 +132,14 @@ export function App() {
     try { c.el.setSelectionRange(c.pos, c.pos); } catch { /* not a text control */ }
   });
 
+  // a shared link has been read: tidy the address, and open the next one pasted into this tab
+  useEffect(() => {
+    clearShared();
+    const onHash = () => { if (readShared(location.hash)) location.reload(); };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
   /* ---------- persistence ---------- */
   useEffect(() => { if (mode !== 'raw') store.set(K_FORM, form); }, [form, mode]);
   useEffect(() => {
@@ -139,7 +170,22 @@ export function App() {
     setRenders((r) => r + 1);
   };
 
+  /** Fill the form from a preset, keeping what was there so it can be brought back. */
+  const fill = (v: Partial<FormVals>) => {
+    // clicking through several presets still goes back to the search the person wrote
+    if (!undoForm && (form.title.trim() || form.inc.trim()) && !untouched(form)) setUndoForm(form);
+    setForm((f) => ({ ...f, ...v }));
+    if (mode === 'raw') setModeState('builder');
+  };
+  const undo = () => {
+    if (!undoForm) return;
+    setForm(undoForm);
+    setUndoForm(null);
+    h.say('Your search is back.', 'bounce');
+  };
+
   const onText = (id: TextFieldId, v: string) => {
+    setUndoForm(null);
     h.typing();
     h.clearLast();
     setForm((f) => ({ ...f, [id]: v }));
@@ -160,19 +206,15 @@ export function App() {
 
   /** A role from the one-click library: titles, skills and exclusions; the location stays. */
   const pickLib = (r: LibraryRole) => {
-    setForm((f) => ({ ...f, title: r.title, inc: r.inc, exc: r.exc }));
-    if (mode === 'raw') setModeState('builder');
-    setLibRole(r);
+    fill({ title: r.title, inc: r.inc, exc: r.exc });
     const best = r.nets[0];
     h.say(best === net ? r.name + ' loaded. ' + NET[best].label + ' is the best place to start.' : r.name + ' loaded. Try ' + NET[best].label + ' first for this role.', 'bounce', 'arms');
   };
 
   const pickRole = (name: string) => {
     const v = ROLES[name];
-    setForm((f) => ({ ...f, title: v.title, inc: v.inc, exc: v.exc }));
-    setLibRole(null);
-    if (mode === 'raw') setModeState('builder');
-    h.say(name + ' loaded. Add a location under Advanced options.', 'bounce', 'arms');
+    fill({ title: v.title, inc: v.inc, exc: v.exc });
+    h.say(name + ' loaded. Now add a location.', 'bounce', 'arms');
   };
 
   const copy = () => {
@@ -196,17 +238,21 @@ export function App() {
     try { navigator.clipboard.writeText(s).then(done, fallback); } catch { fallback(); }
   };
 
+  const copyLink = () => {
+    const url = shareLink(mode === 'raw' ? { net, raw: str } : { net, title: form.title, inc: form.inc, exc: form.exc, loc: form.loc, emp: form.emp, edu: form.edu, noin: form.noin ? '1' : '' });
+    const blocked = () => toast('Your browser blocked copying');
+    try { navigator.clipboard.writeText(url).then(() => toast('Link copied'), blocked); } catch { blocked(); }
+  };
+
   const fillFromJd = (txt: string) => {
     if (!txt.trim()) { toast('Paste a job description first'); return; }
-    const r = parseJd(txt);
-    if (mode === 'raw') setModeState('builder');
-    setForm((f) => ({
-      ...f,
+    const r = readJd(txt);
+    fill({
       title: r.title,
       inc: r.skills.slice(0, 3).join(', '),
-      loc: r.place && !f.loc ? r.place : f.loc,
-      exc: f.exc ? f.exc : 'intern, student',
-    }));
+      loc: r.place && !form.loc ? r.place : form.loc,
+      exc: form.exc ? form.exc : 'intern, student',
+    });
     toast(jdToast(r));
     h.say('Filled. Check the role and skills.', 'notes', 'notes');
   };
@@ -224,7 +270,7 @@ export function App() {
 
   const load = (s: SavedItem) => {
     const k = isNetKey(s.net) ? s.net : 'linkedin';
-    setLibRole(null);
+    setUndoForm(null);
     setNet(k);
     store.set(K_NET, k);
     if (s.raw) {
@@ -274,9 +320,7 @@ export function App() {
   /** One of the three examples under the big box: fills the whole form. */
   const pickExample = (i: number) => {
     const e = EXAMPLES[i];
-    setForm((f) => ({ ...f, ...e.v, emp: '', edu: '', noin: false }));
-    setLibRole(null);
-    if (mode === 'raw') setModeState('builder');
+    fill({ ...e.v, emp: '', edu: '', noin: false });
     h.say('Example loaded. Copy it, or change the role.', 'bounce', 'heart');
   };
 
@@ -310,6 +354,8 @@ export function App() {
       const el = ref.current;
       if (shown(el) && str) c.push({ group: 'Actions', label: label ?? textOf(el), run: () => el.click() });
     });
+    if (str) c.push({ group: 'Actions', label: 'Copy a link to this search', run: copyLink });
+    if (undoForm) c.push({ group: 'Actions', label: 'Undo and bring my search back', run: undo });
     if (str) c.push({ group: 'Actions', label: 'Save this search', run: () => save('') });
     c.push(isRaw
       ? { group: 'Actions', label: 'Use the simple form', run: () => setMode('builder') }
@@ -322,9 +368,11 @@ export function App() {
 
   /* ---------- derived view ---------- */
   const isRaw = mode === 'raw';
-  const native = n.native && !isRaw ? { label: n.nativeLabel ?? 'Open natively', href: n.native(built.core), on: !!built.core } : null;
+  // GitHub's people search finds nobody with Boolean groups, so it gets GitHub's own filters instead
+  const ghPeople = githubPeople(form);
+  const native = net === 'github' && !isRaw ? { label: 'Open on GitHub', href: githubUrl(ghPeople, 'users'), on: !!ghPeople } : n.native && !isRaw ? { label: n.nativeLabel ?? 'Open natively', href: n.native(built.core), on: !!built.core } : null;
   const note = w > 32
-    ? 'This search is longer than the 32 words Google reads, so the last “leave out” words may be ignored. Remove a role or a skill, or untick Leave out India.'
+    ? 'This search is longer than the 32 words Google reads, so the last “leave out” words may be ignored. ' + (isRaw ? 'Cut a few words.' : form.noin && !/india/i.test(form.loc) ? 'Unticking Leave out India saves the most words.' : 'Remove a job title or a skill.')
     : !isRaw && form.noin && !/india/i.test(form.loc)
       ? 'India and its main cities are left out. Google sometimes drops these on long searches, so skim the first page of results.'
       : '';
@@ -353,6 +401,7 @@ export function App() {
             onSuggest={(t) => setForm((f) => ({ ...f, title: appendTerm(f.title, t) }))}
           />
         )}
+        {!isRaw && <LocationInput form={form} onText={onText} onFocusField={(id) => { lastField.current = id; }} />}
         {!isRaw && <Examples onPick={pickExample} />}
         {!isRaw && <RoleLibrary active={libRole} net={net} onPick={pickLib} onNet={(k) => pickNet(k)} />}
 
@@ -368,11 +417,12 @@ export function App() {
           onNative={() => h.say('Opening it there. Your own login applies.', 'laptop', 'typing')}
           onCopy={copy}
         />
+        <SearchTools onCopyLink={has ? copyLink : null} onUndo={undoForm ? undo : null} />
 
         <details className="adv" ref={advRef}>
           <summary>
             <span>Advanced options</span>
-            <span className="adv-sum">Location, must-have skills, words to leave out, and more</span>
+            <span className="adv-sum">Must-have skills, words to leave out, job description reader, and more</span>
           </summary>
           <div className="adv-body">
             <AdvancedFields
