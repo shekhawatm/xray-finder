@@ -6,11 +6,11 @@ const MAX = 4000;
 /** A link needs at least one of these to be a search. */
 const NEEDS = ['title', 'inc', 'must', 'loc', 'emp', 'raw'];
 
-/** This page's address with `fields` packed after the #. Empty fields are left out. */
-export function shareLink(fields: Record<string, string>): string {
+/** This page's address, or the other tool's, with `fields` packed after the #. Empty fields are left out. */
+export function shareLink(fields: Record<string, string>, page = location.origin + location.pathname): string {
   const p = new URLSearchParams();
   for (const [k, v] of Object.entries(fields)) if (v) p.set(k, v);
-  return location.origin + location.pathname + KEY + p.toString();
+  return page + KEY + p.toString();
 }
 
 /** The fields packed in a link's hash, or null when it isn't a shared search. */
