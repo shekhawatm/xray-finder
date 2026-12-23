@@ -356,3 +356,8 @@ input.input-big:focus { box-shadow: var(--ring), 0 12px 32px -20px rgba(10, 10, 
   .rolelib-groups > *, .rolelib-roles > * { flex: none; }
   .gh-q { flex-direction: column; align-items: stretch; }
 }
+
+/* ---------- undo and copy link, under the main buttons ---------- */
+.search-tools { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 0 6px; font-size: 13px; }
+.search-tools .link { min-height: 28px; }
+@media (max-width: 640px) { .search-tools { justify-content: center; } .search-tools .link { min-height: 40px; } }
