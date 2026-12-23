@@ -1,7 +1,8 @@
 // Pure string building and parsing for X-Ray Finder. No React, no DOM: every function here takes
 // plain values and returns plain values, so it can be checked against the single-page version
 // (scripts/parity.mjs).
-import { COUNTRIES, EDU, IN, NET, SKILLS, SYN, isEduKey, type NetKey, type Network } from './data';
+import type { JdResult } from '../shared/jd';
+import { EDU, IN, NET, SYN, isEduKey, type NetKey, type Network } from './data';
 
 /** The builder form, stored as-is in localStorage 'xf-form' and in saved searches. */
 export interface FormVals {
@@ -211,26 +212,7 @@ export const exampleRaw = (net: NetKey, ex: string): string =>
   ((/^site:/.test(ex) ? '' : NET[net].site + ' ') + ex).replace(/\s+/g, ' ').trim();
 
 /* ---------- job description reader ---------- */
-export interface JdResult {
-  title: string;
-  /** Skills found, in the order they appear, Golang/Node.js folded into Go/Node. */
-  skills: string[];
-  place?: string;
-}
-
-export function parseJd(txt: string): JdResult {
-  const lines = split(txt, /\n/);
-  const re = /(engineer|designer|developer|marketer|manager|director|lead|architect|analyst|recruiter|scientist|specialist|writer|operations|executive|representative)/i;
-  let t = lines.find((l) => /^(job title|title|role|position)\s*[:-]/i.test(l)) || lines.find((l) => l.length < 80 && re.test(l)) || lines[0] || '';
-  t = t.replace(/^(job title|title|role|position)\s*[:-]\s*/i, '').replace(/\s*[([|\-–—].*$/, '').trim();
-  // short names such as Go, SQL or AWS must match in their written case, so ordinary words aren't read as skills
-  const found = SKILLS.filter((s) => new RegExp('(^|[^A-Za-z0-9])' + s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^A-Za-z0-9]|$)', s.length <= 5 ? '' : 'i').test(txt));
-  const low = txt.toLowerCase();
-  found.sort((a, b) => low.indexOf(a.toLowerCase()) - low.indexOf(b.toLowerCase()));
-  const skills = found.filter((s) => !(s === 'Golang' && found.includes('Go')) && !(s === 'Node.js' && found.includes('Node')));
-  const place = COUNTRIES.find((c) => new RegExp('\\b' + c + '\\b', 'i').test(txt));
-  return {title: t, skills, place};
-}
+export { parseJd, type JdResult } from '../shared/jd';
 
 /** The toast after filling the form from a job description. */
 export const jdToast = (r: JdResult): string =>

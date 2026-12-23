@@ -4,6 +4,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { site } from '../config';
 import { useCommands } from '../shared/commands';
 import { useSaved, useSavedFor } from '../shared/savedSearches';
+import { JdPanel } from '../shared/JdPanel';
+import { placeNote, plain } from '../shared/plain';
 import { clearShared, readShared, shareLink } from '../shared/share';
 import { SearchTools } from '../shared/SearchTools';
 import { Shell } from '../shared/Shell';
@@ -13,7 +15,7 @@ import { isNetKey, NET, NET_KEYS, OPS, ROLES, type NetKey, type Network } from '
 import { restartClass, shown } from './dom';
 import { Helper } from './Helper';
 import { ExplainPanel, GithubPanel, StepsPanel } from './InfoPanels';
-import { AdvancedFields, JdPanel, LocationInput, MainInput, RawPanel } from './Inputs';
+import { AdvancedFields, LocationInput, MainInput, RawPanel } from './Inputs';
 import { Operators } from './Operators';
 import { ActionBar, ResultPanel } from './OutputPanel';
 import { Examples, NetworkPicker, QuickStart, RoleLibrary } from './Pickers';
@@ -100,7 +102,9 @@ export function App() {
   const toastT = useRef<number>();
   const lastChange = useRef(0);
 
-  const built = useMemo(() => build(net, form), [net, form]);
+  /** The form as it was meant: "Brazil, Argentina" is two places. What was typed stays in the boxes. */
+  const meant = useMemo(() => plain(form), [form]);
+  const built = useMemo(() => build(net, meant), [net, meant]);
   const str = currentString(mode, raw, built);
   const has = !!str;
   const w = words(str);
@@ -184,6 +188,15 @@ export function App() {
     h.say('Your search is back.', 'bounce');
   };
 
+  const clear = () => {
+    setUndoForm(form);
+    setForm(EMPTY_FORM);
+    setRaw('');
+    setModeState('builder');
+    h.say('All clear. Who are we looking for?', 'bounce');
+    requestAnimationFrame(() => titleRef.current?.focus());
+  };
+
   const onText = (id: TextFieldId, v: string) => {
     setUndoForm(null);
     h.typing();
@@ -247,8 +260,9 @@ export function App() {
   const fillFromJd = (txt: string) => {
     if (!txt.trim()) { toast('Paste a job description first'); return; }
     const r = readJd(txt);
+    if (!r.title && !r.skills.length) { toast('No job title or skills found in that text'); return; }
     fill({
-      title: r.title,
+      title: r.title || form.title,
       inc: r.skills.slice(0, 3).join(', '),
       loc: r.place && !form.loc ? r.place : form.loc,
       exc: form.exc ? form.exc : 'intern, student',
@@ -355,6 +369,7 @@ export function App() {
       if (shown(el) && str) c.push({ group: 'Actions', label: label ?? textOf(el), run: () => el.click() });
     });
     if (str) c.push({ group: 'Actions', label: 'Copy a link to this search', run: copyLink });
+    if (str) c.push({ group: 'Actions', label: 'Start over', run: clear });
     if (undoForm) c.push({ group: 'Actions', label: 'Undo and bring my search back', run: undo });
     if (str) c.push({ group: 'Actions', label: 'Save this search', run: () => save('') });
     c.push(isRaw
@@ -369,11 +384,11 @@ export function App() {
   /* ---------- derived view ---------- */
   const isRaw = mode === 'raw';
   // GitHub's people search finds nobody with Boolean groups, so it gets GitHub's own filters instead
-  const ghPeople = githubPeople(form);
+  const ghPeople = githubPeople(meant);
   const native = net === 'github' && !isRaw ? { label: 'Open on GitHub', href: githubUrl(ghPeople, 'users'), on: !!ghPeople } : n.native && !isRaw ? { label: n.nativeLabel ?? 'Open natively', href: n.native(built.core), on: !!built.core } : null;
   const note = w > 32
-    ? 'This search is longer than the 32 words Google reads, so the last “leave out” words may be ignored. ' + (isRaw ? 'Cut a few words.' : form.noin && !/india/i.test(form.loc) ? 'Unticking Leave out India saves the most words.' : 'Remove a job title or a skill.')
-    : !isRaw && form.noin && !/india/i.test(form.loc)
+    ? 'This search is longer than the 32 words Google reads, so the last “leave out” words may be ignored. ' + (isRaw ? 'Cut a few words.' : form.noin && !/india/i.test(meant.loc) ? 'Unticking Leave out India saves the most words.' : 'Remove a job title or a skill.')
+    : !isRaw && form.noin && !/india/i.test(meant.loc)
       ? 'India and its main cities are left out. Google sometimes drops these on long searches, so skim the first page of results.'
       : '';
 
@@ -399,9 +414,11 @@ export function App() {
             onText={onText}
             onFocusField={(id) => { lastField.current = id; }}
             onSuggest={(t) => setForm((f) => ({ ...f, title: appendTerm(f.title, t) }))}
+            onEnter={() => { if (str) goGRef.current?.click(); }}
+            onJd={fillFromJd}
           />
         )}
-        {!isRaw && <LocationInput form={form} onText={onText} onFocusField={(id) => { lastField.current = id; }} />}
+        {!isRaw && <LocationInput form={form} note={placeNote(form.loc, meant.loc)} onText={onText} onFocusField={(id) => { lastField.current = id; }} />}
         {!isRaw && <Examples onPick={pickExample} />}
         {!isRaw && <RoleLibrary active={libRole} net={net} onPick={pickLib} onNet={(k) => pickNet(k)} />}
 
@@ -417,7 +434,12 @@ export function App() {
           onNative={() => h.say('Opening it there. Your own login applies.', 'laptop', 'typing')}
           onCopy={copy}
         />
-        <SearchTools onCopyLink={has ? copyLink : null} onUndo={undoForm ? undo : null} />
+        <SearchTools
+          onCopyLink={has ? copyLink : null}
+          onUndo={undoForm ? undo : null}
+          onClear={has ? clear : null}
+          other={has && !isRaw ? { label: 'Get every string for this role', href: shareLink({ title: form.title, must: form.inc, exc: form.exc, loc: form.loc, noin: form.noin ? '1' : '' }, site.links.stringer) } : null}
+        />
 
         <details className="adv" ref={advRef}>
           <summary>
@@ -452,7 +474,7 @@ export function App() {
 
       <div className="below">
         <ExplainPanel str={str} />
-        {net === 'github' && !isRaw && <GithubPanel form={form} />}
+        {net === 'github' && !isRaw && <GithubPanel form={meant} />}
         <SavedPanel items={savedItems} saveRef={saveRef} onSave={save} onLoad={load} onDelete={del} />
         <StepsPanel n={n} />
         <p className="fine">Results are public pages that search engines have indexed. Google reads only the first 32 words of a search, so long ones can lose their last “leave out” words. Skim page one, then tighten.</p>

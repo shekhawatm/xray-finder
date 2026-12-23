@@ -69,9 +69,7 @@ export const SYN: [RegExp, string[]][] = [
   [/product manag|\bpm\b/i, ['Product Manager', 'Senior Product Manager', 'Technical Product Manager', 'Product Owner']],
 ];
 
-export const SKILLS = ['Go', 'Golang', 'Node', 'Node.js', 'TypeScript', 'JavaScript', 'React', 'Python', 'Rust', 'Java', 'Kotlin', 'Swift', 'SwiftUI', 'Ruby', 'Kubernetes', 'AWS', 'GCP', 'Azure', 'Terraform', 'Docker', 'PostgreSQL', 'GraphQL', 'Kafka', 'Figma', 'Framer', 'Webflow', 'Meta Ads', 'Google Ads', 'SEO', 'SQL', 'design systems', 'threat modeling', 'SOC 2', 'AppSec', 'prototyping', 'brand identity', 'motion', 'CAC', 'ROAS', 'LLM', 'PyTorch', 'machine learning', 'Salesforce', 'HubSpot', 'SaaS'];
-
-export const COUNTRIES = ['Argentina', 'Australia', 'Brazil', 'Canada', 'Chile', 'Colombia', 'Egypt', 'France', 'Germany', 'Ghana', 'Ireland', 'Israel', 'Italy', 'Kenya', 'Mexico', 'Netherlands', 'Nigeria', 'Pakistan', 'Philippines', 'Poland', 'Portugal', 'Romania', 'South Africa', 'Spain', 'Sweden', 'Switzerland', 'Turkey', 'Ukraine', 'United Kingdom', 'United States', 'Uruguay', 'Vietnam'];
+export { COUNTRIES, SKILLS } from '../shared/jd';
 
 export const EDU = {d: ['Bachelor', 'BSc', 'BA', 'Degree'], m: ['Masters', 'MSc', 'MBA', 'MA'], p: ['PhD', 'Doctorate', 'Doctoral']};
 export type EduKey = keyof typeof EDU;

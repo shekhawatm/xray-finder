@@ -1,6 +1,7 @@
 // The inputs: the one big "Role or skills" box, the raw-string editor that can replace it, the
-// fields under Advanced options, and the job-description reader.
-import { useState, type ChangeEvent, type RefObject } from 'react';
+// fields under Advanced options.
+import type { ChangeEvent, RefObject } from 'react';
+import { pasteJd } from '../shared/JdPanel';
 import { COUNTRIES } from './data';
 import { CITIES } from './jd';
 import type { FormVals, TextFieldId } from './query';
@@ -29,17 +30,22 @@ interface MainProps {
   onText: (id: TextFieldId, v: string) => void;
   onFocusField: (id: TextFieldId) => void;
   onSuggest: (title: string) => void;
+  /** Enter in the box: open the search. */
+  onEnter: () => void;
+  /** A whole job description pasted into the box. */
+  onJd: (txt: string) => void;
 }
 
 /** The first and biggest thing on the page. */
-export function MainInput({ form, suggestions, inputRef, onText, onFocusField, onSuggest }: MainProps) {
+export function MainInput({ form, suggestions, inputRef, onText, onFocusField, onSuggest, onEnter, onJd }: MainProps) {
   const text = textProps(form, onText, onFocusField);
-  const more = suggestions.slice(0, 3);
+  // a solutions engineer sells: software titles would bring back the wrong people
+  const more = /\b(solutions?|sales|pre-?sales|customer) (engineer|architect|consultant)/i.test(form.title) ? [] : suggestions.slice(0, 3);
   return (
     <div className="field main-field" id="formPanel">
       <label className="field-label big" htmlFor="title">Role or skills</label>
-      <input {...text('title')} ref={inputRef} className="input-big" placeholder="e.g. Product Designer, UX Designer" aria-describedby="titleHint" enterKeyHint="done" />
-      <p className="hint" id="titleHint">Add a few job titles or skills, separated by commas. Any one of them can match.</p>
+      <input {...text('title')} ref={inputRef} className="input-big" placeholder="e.g. Product Designer, UX Designer" aria-describedby="titleHint" enterKeyHint="search" onPaste={pasteJd(onJd)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) onEnter(); }} />
+      <p className="hint" id="titleHint">Add a few job titles or skills, separated by commas. Any one of them can match. Or paste a whole job description.</p>
       {more.length > 0 && (
         <div className="suggest" id="sugg">
           <span className="hint">Also try:</span>
@@ -52,19 +58,22 @@ export function MainInput({ form, suggestions, inputRef, onText, onFocusField, o
   );
 }
 
-type LocationProps = Pick<MainProps, 'form' | 'onText' | 'onFocusField'>;
+type LocationProps = Pick<MainProps, 'form' | 'onText' | 'onFocusField'> & {
+  /** How the place was read, when that isn't obvious from what was typed. */
+  note: string;
+};
 
 /** Almost every search needs a place, so this sits in the main card. */
-export function LocationInput({ form, onText, onFocusField }: LocationProps) {
+export function LocationInput({ form, onText, onFocusField, note }: LocationProps) {
   const text = textProps(form, onText, onFocusField);
   return (
     <div className="field loc-field">
       <label className="field-label" htmlFor="loc">Location</label>
-      <input {...text('loc')} list="places" placeholder="e.g. Brazil, or Berlin | Munich" aria-describedby="locHint" enterKeyHint="done" />
+      <input {...text('loc')} list="places" placeholder="e.g. Berlin, Munich" aria-describedby="locHint" enterKeyHint="done" />
       <datalist id="places">
         {[...COUNTRIES, ...CITIES].map((c) => <option key={c} value={c} />)}
       </datalist>
-      <p className="hint" id="locHint">Optional. A city or country. Use | for any of several.</p>
+      <p className="hint" id="locHint">{note || 'Optional. A city or country, or several with commas.'}</p>
     </div>
   );
 }
@@ -128,7 +137,7 @@ export function AdvancedFields({ form, li, disabled, refs, onText, onEdu, onNoin
         <div className="field">
           <label className="field-label" htmlFor="inc">Must also mention</label>
           <input {...text('inc')} ref={refs.inc} placeholder="AWS, Kubernetes" aria-describedby="incHint" />
-          <p className="hint" id="incHint">Commas mean all of these. Use | for either one: Go | Golang.</p>
+          <p className="hint" id="incHint">Commas mean all of these. Write “or” for either one: Go or Golang.</p>
         </div>
         <div className="field">
           <label className="field-label" htmlFor="exc">Leave out</label>
@@ -162,17 +171,5 @@ export function AdvancedFields({ form, li, disabled, refs, onText, onEdu, onNoin
         <span>Leave out India (the country and its main cities)</span>
       </label>
     </fieldset>
-  );
-}
-
-export function JdPanel({ onFill }: { onFill: (txt: string) => void }) {
-  const [jd, setJd] = useState('');
-  return (
-    <div className="adv-block" id="jdBox">
-      <label className="field-label" htmlFor="jd">Start from a job description</label>
-      <textarea id="jd" rows={4} placeholder="Paste a job description. The role and skills are filled in for you to check." value={jd} onChange={(e) => setJd(e.target.value)} aria-describedby="jdHint" />
-      <p className="hint" id="jdHint">Read in this page only. Nothing is sent anywhere.</p>
-      <button className="btn ghost" type="button" id="jdGo" onClick={() => onFill(jd)}>Fill the form</button>
-    </div>
   );
 }
