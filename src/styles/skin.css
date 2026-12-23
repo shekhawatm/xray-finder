@@ -361,3 +361,6 @@ input.input-big:focus { box-shadow: var(--ring), 0 12px 32px -20px rgba(10, 10, 
 .search-tools { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 0 6px; font-size: 13px; }
 .search-tools .link { min-height: 28px; }
 @media (max-width: 640px) { .search-tools { justify-content: center; } .search-tools .link { min-height: 40px; } }
+
+/* on phones the search box comes before the numbers, so the first screen is the tool */
+@media (max-width: 640px) { .stats { display: none; } }
